@@ -1,0 +1,1984 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Proposal Demo V2</title>
+    <style>
+      :root {
+        --bg: #f4efe6;
+        --panel: #fffcf7;
+        --panel-alt: #f8f3eb;
+        --line: #ddd3c6;
+        --text: #171614;
+        --muted: #6a655c;
+        --dark: #121212;
+        --brand: #f3d51b;
+        --green: #5f725e;
+        --blue: #5d7488;
+        --red: #9b5b4c;
+        --shadow: 0 18px 40px rgba(22, 18, 12, 0.08);
+        --radius: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      .shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr) 360px;
+      }
+
+      .sidebar,
+      .inspector {
+        min-height: 100vh;
+        padding: 24px;
+      }
+
+      .sidebar {
+        background: var(--dark);
+        color: #f5f2ea;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .inspector {
+        background: #f8f3eb;
+        border-left: 1px solid var(--line);
+      }
+
+      .workspace {
+        padding: 24px;
+      }
+
+      .brandbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .brandblock {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .mark {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        background: var(--brand);
+        color: #111;
+        font-weight: 900;
+      }
+
+      .brandblock strong,
+      .workspace-head strong {
+        display: block;
+        font-size: 18px;
+      }
+
+      .subtle,
+      .brandblock span {
+        color: rgba(245, 242, 234, 0.68);
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .ghost-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 0 14px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #f5f2ea;
+        text-decoration: none;
+      }
+
+      .section-tag {
+        margin: 24px 0 12px;
+        color: var(--brand);
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 800;
+      }
+
+      .field {
+        margin-bottom: 14px;
+      }
+
+      .field label,
+      .upload-title {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        color: rgba(245, 242, 234, 0.78);
+      }
+
+      .field input,
+      .field select,
+      .field textarea,
+      .library-tools input,
+      .library-tools select,
+      .stage-panel textarea,
+      .stage-panel input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--line);
+        outline: none;
+      }
+
+      .sidebar .field input,
+      .sidebar .field select,
+      .sidebar .field textarea,
+      .sidebar .library-tools input,
+      .sidebar .library-tools select {
+        border-color: rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.05);
+        color: #f5f2ea;
+      }
+
+      .field select option,
+      .library-tools select option {
+        color: #171614;
+      }
+
+      .field textarea,
+      .stage-panel textarea {
+        min-height: 98px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+
+      .preset-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      .preset-btn,
+      .soft-btn,
+      .action-btn,
+      .mini-btn,
+      .tab-btn {
+        min-height: 38px;
+        padding: 0 14px;
+      }
+
+      .preset-btn {
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(245, 242, 234, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .preset-btn.is-active {
+        background: var(--brand);
+        color: #111;
+        border-color: var(--brand);
+      }
+
+      .upload-box {
+        position: relative;
+        min-height: 116px;
+        display: grid;
+        place-items: center;
+        padding: 14px;
+        border: 1px dashed rgba(255, 255, 255, 0.28);
+        color: rgba(245, 242, 234, 0.7);
+        background: rgba(255, 255, 255, 0.04);
+        text-align: center;
+      }
+
+      .upload-box input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+
+      .preview-thumb {
+        width: 100%;
+        max-height: 148px;
+        object-fit: contain;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 0 10px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: rgba(245, 242, 234, 0.82);
+        font-size: 12px;
+      }
+
+      .library-tools {
+        display: grid;
+        grid-template-columns: 122px 1fr;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .library {
+        display: grid;
+        gap: 10px;
+        max-height: 410px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .library-count {
+        margin: 0 0 10px;
+        color: rgba(245, 242, 234, 0.55);
+        font-size: 12px;
+      }
+
+      .product-card {
+        display: grid;
+        grid-template-columns: 84px minmax(0, 1fr) 104px;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .product-card img {
+        width: 84px;
+        height: 84px;
+        object-fit: cover;
+        background: rgba(255, 255, 255, 0.07);
+      }
+
+      .product-card strong {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+
+      .product-card small {
+        color: rgba(245, 242, 234, 0.68);
+        line-height: 1.5;
+      }
+
+      .qty {
+        display: grid;
+        grid-template-columns: 32px 1fr 32px;
+        gap: 6px;
+        align-self: center;
+      }
+
+      .qty button,
+      .qty input {
+        min-height: 34px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+        color: #f5f2ea;
+        text-align: center;
+      }
+
+      .workspace-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .version-pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 0 10px;
+        background: #171614;
+        color: #f8f3eb;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .action-row,
+      .tab-row,
+      .card-actions,
+      .stage-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .action-btn {
+        background: #171614;
+        color: #f8f3eb;
+      }
+
+      .action-btn.alt,
+      .soft-btn,
+      .mini-btn,
+      .tab-btn {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--text);
+      }
+
+      .action-btn.warn {
+        background: var(--red);
+        color: #fff;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .summary-card,
+      .panel,
+      .stage-panel,
+      .project-card,
+      .result-card,
+      .overview-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .summary-card {
+        padding: 16px;
+      }
+
+      .summary-card strong {
+        display: block;
+        font-size: 28px;
+        margin-bottom: 6px;
+      }
+
+      .summary-card span,
+      .panel p,
+      .stage-panel p,
+      .project-card span,
+      .result-card span,
+      .overview-card span {
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) 320px;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .hero-visual {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: #e8e0d2;
+      }
+
+      .hero-visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .hero-note {
+        position: absolute;
+        left: 18px;
+        bottom: 18px;
+        padding: 12px 14px;
+        background: rgba(18, 18, 18, 0.72);
+        color: #f5f2ea;
+        max-width: 68%;
+      }
+
+      .hero-note strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .deliverables {
+        display: grid;
+        gap: 12px;
+      }
+
+      .result-card,
+      .project-card,
+      .overview-card {
+        padding: 14px;
+      }
+
+      .result-thumb {
+        margin-top: 10px;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        background: var(--panel-alt);
+      }
+
+      .tab-row {
+        margin-bottom: 14px;
+      }
+
+      .tab-btn.is-active {
+        background: #171614;
+        color: #f8f3eb;
+        border-color: #171614;
+      }
+
+      .stage-board {
+        display: grid;
+        gap: 16px;
+      }
+
+      .stage-panel {
+        padding: 18px;
+      }
+
+      .stage-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
+
+      .stage-index {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        background: #171614;
+        color: #f8f3eb;
+        font-weight: 800;
+      }
+
+      .stage-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) 320px;
+        gap: 14px;
+      }
+
+      .preview-frame {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        background: var(--panel-alt);
+        border: 1px solid var(--line);
+      }
+
+      .preview-empty,
+      .empty-box {
+        display: grid;
+        place-items: center;
+        min-height: 220px;
+        border: 1px dashed var(--line);
+        color: var(--muted);
+        text-align: center;
+        background: var(--panel-alt);
+      }
+
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .asset-grid,
+      .selected-grid,
+      .overview-grid,
+      .project-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      .asset-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .asset-card,
+      .selected-item {
+        border: 1px solid var(--line);
+        background: var(--panel-alt);
+      }
+
+      .asset-card img,
+      .selected-item img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        background: #fff;
+      }
+
+      .asset-meta,
+      .selected-meta {
+        padding: 10px;
+      }
+
+      .asset-meta strong,
+      .selected-meta strong,
+      .project-card strong,
+      .result-card strong,
+      .overview-card strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .log-list {
+        display: grid;
+        gap: 8px;
+        max-height: 260px;
+        overflow-y: auto;
+      }
+
+      .log-item {
+        padding: 10px;
+        border: 1px solid var(--line);
+        background: var(--panel-alt);
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .project-grid,
+      .overview-grid {
+        margin-top: 12px;
+      }
+
+      .tiny {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 1480px) {
+        .shell {
+          grid-template-columns: 320px minmax(0, 1fr);
+        }
+
+        .inspector {
+          grid-column: 1 / -1;
+          min-height: auto;
+        }
+      }
+
+      @media (max-width: 1100px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar,
+        .workspace,
+        .inspector {
+          min-height: auto;
+        }
+
+        .summary-grid,
+        .hero,
+        .stage-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brandbar">
+          <div class="brandblock">
+            <div class="mark">QJ</div>
+            <div>
+              <strong>Proposal Demo V2</strong>
+              <span>Reuse Assets · New Flow</span>
+            </div>
+          </div>
+          <a class="ghost-link" href="demo-v1.html">Demo V1</a>
+        </div>
+
+        <div class="section-tag">Scene Presets</div>
+        <div class="preset-row" id="presetRow">
+          <button class="preset-btn" type="button" data-preset="boss">老板室</button>
+          <button class="preset-btn" type="button" data-preset="meeting">会议室</button>
+          <button class="preset-btn" type="button" data-preset="office">办公区</button>
+        </div>
+
+        <div class="section-tag">Project Brief</div>
+        <div class="field">
+          <label for="customer">客户 / 项目名称</label>
+          <input id="customer" type="text" placeholder="例如：某科技公司总经理办公室" />
+        </div>
+        <div class="field">
+          <label for="roomType">空间类型</label>
+          <select id="roomType">
+            <option>老板办公室</option>
+            <option>总经理室</option>
+            <option>小会议室</option>
+            <option>大会议室</option>
+            <option>公共办公区</option>
+            <option>小办公室</option>
+            <option>接待室</option>
+            <option>财务室</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="style">风格方向</label>
+          <input id="style" type="text" placeholder="例如：沉稳高级 / 现代极简 / 温润商务" />
+        </div>
+        <div class="field">
+          <label for="spacePlan">空间方案说明</label>
+          <textarea id="spacePlan" placeholder="描述动线、主要家具、分区关系、材质倾向和客户要求。"></textarea>
+        </div>
+
+        <div class="section-tag">Base Assets</div>
+        <div class="field">
+          <div class="upload-title">平面图 / CAD 截图</div>
+          <label class="upload-box" id="floorUpload">
+            <input id="floorInput" type="file" accept="image/*" />
+            <div id="floorUploadContent">上传房间平面图，作为彩平图与效果图的几何依据</div>
+          </label>
+        </div>
+        <div class="field">
+          <div class="upload-title">补充白底家具图</div>
+          <label class="upload-box">
+            <input id="customInput" type="file" accept="image/*" multiple />
+            <div>上传额外产品白底图，补强结构与颜色还原</div>
+          </label>
+        </div>
+        <div class="chips" id="customChips"></div>
+
+        <div class="section-tag">Product Library</div>
+        <div class="library-tools">
+          <select id="categoryFilter"></select>
+          <input id="productSearch" type="search" placeholder="搜产品名、分类、备注" />
+        </div>
+        <p class="library-count" id="libraryCount"></p>
+        <div class="library" id="productLibrary"></div>
+      </aside>
+
+      <main class="workspace">
+        <div class="workspace-head">
+          <div>
+            <div class="version-pill">Proposal Demo V2</div>
+            <strong id="pageTitle">项目工作台</strong>
+            <p class="tiny" id="pageIntro">复用同一套资产和生成接口，把流程切成更清晰的项目阶段。</p>
+          </div>
+          <div class="action-row">
+            <select id="flowMode" class="tab-btn" title="流程模式">
+              <option value="quick">快速模式</option>
+              <option value="review">审核模式</option>
+            </select>
+            <button class="action-btn" id="runPipeline" type="button">一键生成当前空间</button>
+            <button class="action-btn alt" id="saveSpace" type="button">保存当前空间</button>
+            <button class="action-btn alt" id="mergeProject" type="button">合并导出项目PPT</button>
+          </div>
+        </div>
+
+        <section class="summary-grid" id="summaryGrid"></section>
+
+        <section class="hero">
+          <div class="panel hero-visual">
+            <img id="heroImage" src="assets/products/班台/大工字腿升降班台.jpg" alt="主预览" />
+            <div class="hero-note">
+              <strong id="heroTitle">等待生成空间效果图</strong>
+              <span id="heroText">V2 将彩平图、布局草图、效果图和 PPT 串成一个空间交付链。</span>
+            </div>
+          </div>
+          <div class="deliverables" id="deliverablesPanel"></div>
+        </section>
+
+        <div class="tab-row" id="tabRow">
+          <button class="tab-btn is-active" type="button" data-tab="flow">流程工作台</button>
+          <button class="tab-btn" type="button" data-tab="selection">已选家具</button>
+          <button class="tab-btn" type="button" data-tab="quote">报价清单</button>
+          <button class="tab-btn" type="button" data-tab="project">项目总览</button>
+        </div>
+
+        <div id="flowView" class="stage-board"></div>
+        <div id="selectionView" style="display:none"></div>
+        <div id="quoteView" style="display:none"></div>
+        <div id="projectView" style="display:none"></div>
+      </main>
+
+      <aside class="inspector">
+        <div class="workspace-head" style="margin-bottom: 12px">
+          <div>
+            <strong>当前空间状态</strong>
+            <p class="tiny">这里集中看结果、记录和项目空间。</p>
+          </div>
+        </div>
+        <div class="overview-grid" id="currentStatus"></div>
+        <div class="panel" style="margin-top: 12px">
+          <strong>阶段记录</strong>
+          <div class="log-list" id="globalLogs" style="margin-top: 12px"></div>
+        </div>
+        <div class="panel" style="margin-top: 12px">
+          <strong>已保存空间</strong>
+          <div class="project-grid" id="savedSpacesPanel"></div>
+        </div>
+      </aside>
+    </div>
+
+    <script src="products-data.js"></script>
+    <script>
+      const products = window.PRODUCT_LIBRARY || [];
+      const $ = (id) => document.getElementById(id);
+      const roomVisuals = {
+        老板办公室: "assets/products/班台/大工字腿升降班台.jpg",
+        总经理室: "assets/products/班台/G38长支撑班台.jpg",
+        财务室: "assets/products/文件柜/33文件柜.jpg",
+        小会议室: "assets/products/会议桌/酷三角板腿会议桌.jpg",
+        大会议室: "assets/products/会议桌/圆弧斜板腿会议桌.jpg",
+        小办公室: "assets/products/班台/640口子腿.jpg",
+        公共办公区: "assets/products/工位/ABBY25对桌包布（4人位）.jpg",
+        接待室: "assets/products/沙发/风范100扶手沙发.jpg",
+      };
+      const presets = {
+        boss: {
+          customer: "某科技公司总经理办公室",
+          roomType: "老板办公室",
+          style: "沉稳高级",
+          spacePlan: "围绕班台、文件柜、会客沙发与茶几形成完整老板室方案；桌后强调收纳展示，桌前预留双人沟通区，整体以胡桃木、哑光黑和微水泥空间为主。",
+          quantities: {
+            "大工字腿升降班台": 1,
+            "G38柜子": 1,
+            "01-1": 1,
+            "风范100扶手沙发": 1,
+            "大菱形方茶几": 1,
+          },
+        },
+        meeting: {
+          customer: "某制造企业小会议室",
+          roomType: "小会议室",
+          style: "现代极简",
+          spacePlan: "以会议桌为中心组织 6 人讨论场景，入口侧保持清晰通道，墙面预留投屏和书写位置；家具线条干净，颜色低饱和。",
+          quantities: {
+            "酷三角板腿会议桌": 1,
+            "01-2": 6,
+            "31文件柜": 1,
+          },
+        },
+        office: {
+          customer: "某互联网公司公共办公区",
+          roomType: "公共办公区",
+          style: "温润商务",
+          spacePlan: "采用对桌工位形成高效办公单元，柜体贴近墙面释放通道，办公椅统一材质和色彩；整体强调密度、秩序和后续扩展。",
+          quantities: {
+            "ABBY25对桌包布（4人位）": 3,
+            "01-3": 12,
+            "33文件柜": 2,
+          },
+        },
+      };
+
+      const API_CANDIDATES = location.protocol === "file:"
+        ? ["http://127.0.0.1:8787", "http://127.0.0.1:8790"]
+        : [""];
+      const PROJECT_STORAGE_KEY = "qujiang-proposal-v2-project";
+      const WORKSPACE_STORAGE_KEY = "qujiang-proposal-v2-workspace";
+
+      let resolvedApiBase = location.protocol === "file:" ? "http://127.0.0.1:8790" : "";
+      let activePreset = "boss";
+      let activeTab = "flow";
+      let activeSpaceId = "";
+      let pipelineRunning = false;
+      let savedSpaces = [];
+      let floorPreviewUrl = "";
+      let flowMode = "quick";
+      const quantities = new Map(products.map((product) => [product.id, 0]));
+      const files = { floor: null, custom: [] };
+      const generated = { floor: null, renderDraft: null, render: null, ppt: null };
+      const messages = { floor: "等待彩平图。", render: "等待效果图。", ppt: "等待PPT。" };
+      const resultMeta = {
+        floor: { hash: "", stale: false, reason: "" },
+        render: { hash: "", stale: false, reason: "" },
+        ppt: { hash: "", stale: false, reason: "" },
+      };
+      const stageAssets = { floor: [], render: [], ppt: [] };
+      const stageState = {
+        floor: { prompt: "", notes: "", confirmed: false, logs: [] },
+        render: { prompt: "", notes: "", confirmed: false, logs: [] },
+        ppt: { prompt: "", notes: "", confirmed: false, logs: [] },
+      };
+
+      function uid() {
+        return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function selectedProducts() {
+        return products
+          .map((product) => ({ ...product, qty: Number(quantities.get(product.id) || 0) }))
+          .filter((product) => product.qty > 0);
+      }
+
+      function state() {
+        return {
+          customer: $("customer").value.trim() || "客户空间",
+          roomType: $("roomType").value,
+          style: $("style").value.trim() || "现代商务",
+          spacePlan: $("spacePlan").value.trim(),
+          products: selectedProducts(),
+          customNames: files.custom.map((file) => file.name),
+        };
+      }
+
+      function currentConfigSnapshot() {
+        const s = state();
+        return {
+          customer: s.customer,
+          roomType: s.roomType,
+          style: s.style,
+          spacePlan: s.spacePlan,
+          products: s.products
+            .map((item) => ({ id: item.id, qty: item.qty }))
+            .sort((a, b) => String(a.id).localeCompare(String(b.id))),
+          floorName: files.floor?.name || "",
+          customNames: files.custom.map((file) => file.name).sort(),
+          stageAssetNames: {
+            floor: stageAssets.floor.map((item) => item.name).sort(),
+            render: stageAssets.render.map((item) => item.name).sort(),
+            ppt: stageAssets.ppt.map((item) => item.name).sort(),
+          },
+        };
+      }
+
+      function hashText(input) {
+        let hash = 5381;
+        for (let index = 0; index < input.length; index += 1) {
+          hash = ((hash << 5) + hash) + input.charCodeAt(index);
+          hash |= 0;
+        }
+        return `h${(hash >>> 0).toString(16)}`;
+      }
+
+      function currentConfigHash() {
+        return hashText(JSON.stringify(currentConfigSnapshot()));
+      }
+
+      function markResultsStale(reason) {
+        const hasAny = generated.floor || generated.render || generated.ppt || generated.renderDraft;
+        if (!hasAny) return;
+        for (const key of ["floor", "render", "ppt"]) {
+          if (generated[key] || (key === "render" && generated.renderDraft)) {
+            resultMeta[key].stale = true;
+            resultMeta[key].reason = reason;
+          }
+        }
+        stageState.floor.confirmed = false;
+        stageState.render.confirmed = false;
+        stageState.ppt.confirmed = false;
+        messages.floor = generated.floor ? "当前结果基于旧配置生成，请重新生成。" : messages.floor;
+        messages.render = generated.render || generated.renderDraft ? "当前结果基于旧配置生成，请重新生成。" : messages.render;
+        messages.ppt = generated.ppt ? "当前结果基于旧配置生成，请重新生成。" : messages.ppt;
+      }
+
+      function syncStaleByHash() {
+        const hash = currentConfigHash();
+        for (const key of ["floor", "render", "ppt"]) {
+          if (!generated[key] && !(key === "render" && generated.renderDraft)) continue;
+          const same = Boolean(resultMeta[key].hash) && resultMeta[key].hash === hash;
+          resultMeta[key].stale = !same || resultMeta[key].stale;
+          if (!same && !resultMeta[key].reason) resultMeta[key].reason = "配置已变化";
+        }
+      }
+
+      function productSummary(productsList) {
+        if (!productsList.length) return "未选择家具";
+        return productsList.map((product) => `${product.name} x${product.qty}`).join("、");
+      }
+
+      function quoteRows(sourceProducts) {
+        return sourceProducts.map((product, index) => {
+          const hasPrice = Number.isFinite(Number(product.price)) && Number(product.price) > 0;
+          const unitPrice = hasPrice ? Number(product.price) : null;
+          const subtotal = hasPrice ? unitPrice * Number(product.qty || 0) : null;
+          return {
+            index: index + 1,
+            id: product.id,
+            name: product.name,
+            type: product.type,
+            spec: product.spec,
+            color: product.color,
+            qty: Number(product.qty || 0),
+            unitPrice,
+            subtotal,
+            note: product.note || "",
+          };
+        });
+      }
+
+      function quoteSnapshotForState(s) {
+        const rows = quoteRows(s.products);
+        const hasMissingPrice = rows.some((row) => !row.unitPrice);
+        const total = rows.reduce((sum, row) => sum + (row.subtotal || 0), 0);
+        return {
+          rows,
+          total,
+          hasMissingPrice,
+          status: rows.length === 0 ? "未生成报价" : hasMissingPrice ? "待补充单价" : "报价完整",
+        };
+      }
+
+      function quoteStatusLabel(spaceOrQuote) {
+        if (!spaceOrQuote) return "未生成报价";
+        const quote = spaceOrQuote.quote ? spaceOrQuote.quote : spaceOrQuote;
+        return quote.status || "未生成报价";
+      }
+
+      function productConstraintList(productsList) {
+        if (!productsList.length) return "未选择家具";
+        return productsList.map((product, index) => `${index + 1}. ${product.name}：数量 ${product.qty}，分类 ${product.type}，颜色 ${product.color}，规格 ${product.spec}。`).join("\n");
+      }
+
+      function floorPlanPrompt(s) {
+        return `用途：调用 office-plan-color-render，将提交的办公室房间平面图转换为 16:9 灰调 3D 彩平图。
+
+主体：Create a top-down orthographic 3D architectural color plan from the provided office furniture layout / room floor plan. Treat the uploaded room plan as the geometry source. Preserve the exact room boundaries, wall thicknesses, door openings, window positions, furniture positions, circulation paths, and adjacency relationships as closely as possible.
+
+空间类型：${s.roomType}
+客户名称：${s.customer}
+家具清单：${productSummary(s.products)}
+空间方案：${s.spacePlan}
+
+风格方向：soft-gray-3d。Muted gray architectural presentation plan, raised extruded off-white walls with subtle bevels, matte floor materials, soft ambient occlusion, long clean directional shadows, thin CAD linework, door swing arcs, simplified top-view office furniture, premium editorial board composition。
+
+家具表达要求：家具禁止做写实材质渲染，禁止表现木纹、皮革、金属高光、真实阴影细节。家具只允许使用 top-view simplified blocks、wireframe outlines、flat filled shapes、light diagrammatic volume，可做轻微体块抬升，但整体必须保持图纸语言与示意表达，不得变成真实室内家具效果图。
+
+画面要求：16:9 横版，perfectly vertical top-down orthographic camera，居中构图，留白充分，图纸感强，墙体和家具在缩略图下也要清晰可读。
+
+负面提示：不要生成透视室内效果图，不要人，不要外立面，不要屋顶，不要随机增加房间，不要改变原始墙体/门窗/通道关系，不要鲜艳颜色，不要过度装饰，不要水印，不要 logo，不要大段文字，不要写实家具，不要真实木纹材质，不要软装摆拍感。`;
+      }
+
+      function layoutDraftPrompt(s) {
+        return `先生成一张用于锁定布局关系的办公空间布局草图，再作为最终效果图参考。
+
+空间类型：${s.roomType}
+客户名称：${s.customer}
+空间方案：${s.spacePlan}
+家具清单：
+${productConstraintList(s.products)}
+
+布局硬约束：
+1. 必须优先参考已生成彩平图和原始平面图，不得改变房间外轮廓、边界转折、门洞位置和主要通道。
+2. 必须严格按家具数量摆放，不得缺件，不得合并，不得擅自增加。
+3. 家具只需要表达准确位置、朝向、占地尺寸和组合关系，不追求真实材质。
+4. 输出应更像 layout draft / blocked interior / schematic spatial render，方便下一阶段继续细化。`;
+      }
+
+      function renderPrompt(s) {
+        const references = [
+          files.floor ? "参考已上传房间平面图，保持门窗、墙体、动线和主要尺寸关系" : "根据常规办公室平面关系进行合理布局",
+          generated.floor ? "必须结合已生成的彩平图做空间布局，尽可能还原房间外轮廓、开门位置、通道宽度、家具摆位、围合关系和视觉尺度" : "如果暂无彩平图，则依据原始平面图建立准确布局",
+          s.customNames.length ? `参考客户上传白底单图：${s.customNames.join("、")}` : "未额外上传客户白底图",
+          "必须把已选家具清单中的全部白底单品图都作为产品参考，逐一还原轮廓、比例、结构和颜色。",
+        ].join("；");
+
+        return `调用办公家具效果图设计 skill，生成一张高还原度的真实商业办公空间效果图。
+
+空间类型：${s.roomType}
+客户名称：${s.customer}
+整体风格：${s.style}
+家具清单：${productSummary(s.products)}
+空间方案：${s.spacePlan}
+参考要求：${references}
+
+清单硬约束：
+${productConstraintList(s.products)}
+
+数量与结构校对要求：最终画面必须逐项满足上面的家具数量，不得少画、并件、错件。每件家具的结构、颜色和相互组合必须与白底参考图一致。若彩平图中某个家具在左侧/右侧/靠墙/居中，则效果图中对应关系也必须保持一致。
+
+布局要求：尽可能依据彩平图和平面图还原房间尺度与形状，保持墙体长度比例、边界转折、门洞位置、主要通道宽度、家具前后关系和会客/办公分区。不要为了美观随意改房间形状或放大家具。
+
+镜头建议：16:9 横版，室内人视角广角但不过分夸张，优先展示完整空间轮廓与主要家具组合关系。`;
+      }
+
+      function salesCopyLines(s) {
+        return [
+          `本方案为${s.customer}的${s.roomType}定制，围绕${productSummary(s.products)}进行组织。`,
+          `整体以${s.style}为视觉方向，兼顾产品展示、空间秩序和落地效率。`,
+          s.spacePlan || "空间方案可继续补充客户动线、收纳、接待与办公效率要求。",
+        ].filter(Boolean);
+      }
+
+      function syncStagePrompts(force = false) {
+        const s = state();
+        if (force || !stageState.floor.prompt) stageState.floor.prompt = floorPlanPrompt(s);
+        if (force || !stageState.render.prompt) stageState.render.prompt = renderPrompt(s);
+        if (force || !stageState.ppt.prompt) stageState.ppt.prompt = salesCopyLines(s).join("\n");
+      }
+
+      function addStageLog(stage, text) {
+        stageState[stage].logs.unshift({ id: uid(), text, at: new Date().toLocaleString("zh-CN") });
+        stageState[stage].logs = stageState[stage].logs.slice(0, 8);
+        saveWorkspace();
+      }
+
+      function saveWorkspace() {
+        const payload = {
+          customer: $("customer").value,
+          roomType: $("roomType").value,
+          style: $("style").value,
+          spacePlan: $("spacePlan").value,
+          quantities: [...quantities.entries()],
+          generated: { ...generated },
+          messages: { ...messages },
+          resultMeta,
+          stageState,
+          activePreset,
+          activeSpaceId,
+          flowMode,
+        };
+        localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(payload));
+      }
+
+      function loadWorkspace() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(WORKSPACE_STORAGE_KEY) || "null");
+          if (!raw) return false;
+          $("customer").value = raw.customer || "";
+          $("roomType").value = raw.roomType || "老板办公室";
+          $("style").value = raw.style || "";
+          $("spacePlan").value = raw.spacePlan || "";
+          for (const [id, qty] of raw.quantities || []) quantities.set(id, Number(qty || 0));
+          Object.assign(generated, raw.generated || {});
+          Object.assign(messages, raw.messages || {});
+          if (raw.resultMeta) {
+            for (const key of ["floor", "render", "ppt"]) {
+              Object.assign(resultMeta[key], raw.resultMeta[key] || {});
+            }
+          }
+          if (raw.stageState) {
+            for (const key of ["floor", "render", "ppt"]) {
+              Object.assign(stageState[key], raw.stageState[key] || {});
+            }
+          }
+          activePreset = raw.activePreset || "";
+          activeSpaceId = raw.activeSpaceId || "";
+          flowMode = raw.flowMode || "quick";
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function saveProjectState() {
+        localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(savedSpaces));
+      }
+
+      function loadProjectState() {
+        try {
+          savedSpaces = JSON.parse(localStorage.getItem(PROJECT_STORAGE_KEY) || "[]");
+        } catch {
+          savedSpaces = [];
+        }
+      }
+
+      function buildCategoryFilter() {
+        const categories = ["全部", ...new Set(products.map((product) => product.type).filter(Boolean))];
+        $("categoryFilter").innerHTML = categories.map((item) => `<option value="${item}">${item}</option>`).join("");
+      }
+
+      function filteredProducts() {
+        const category = $("categoryFilter").value || "全部";
+        const keyword = $("productSearch").value.trim().toLowerCase();
+        return products.filter((product) => {
+          const categoryMatch = category === "全部" || product.type === category;
+          const haystack = `${product.name} ${product.type} ${product.spec} ${product.note}`.toLowerCase();
+          return categoryMatch && (!keyword || haystack.includes(keyword));
+        });
+      }
+
+      function renderLibrary() {
+        const list = filteredProducts();
+        $("libraryCount").textContent = `产品库 ${products.length} 件，当前显示 ${list.length} 件`;
+        $("productLibrary").innerHTML = list.map((product) => `
+          <article class="product-card">
+            <img src="${product.img}" alt="${escapeHtml(product.name)}" />
+            <div>
+              <strong>${escapeHtml(product.name)}</strong>
+              <small>${escapeHtml(product.type)}｜${escapeHtml(product.spec)}<br />${escapeHtml(product.note || "")}</small>
+            </div>
+            <div class="qty">
+              <button type="button" data-step="-1" data-id="${product.id}">-</button>
+              <input type="number" min="0" max="99" value="${Number(quantities.get(product.id) || 0)}" data-qty-id="${product.id}" />
+              <button type="button" data-step="1" data-id="${product.id}">+</button>
+            </div>
+          </article>
+        `).join("") || `<div class="empty-box">没有匹配的产品</div>`;
+
+        document.querySelectorAll("[data-step]").forEach((button) => {
+          button.onclick = () => {
+            const id = button.dataset.id;
+            const next = Math.max(0, Number(quantities.get(id) || 0) + Number(button.dataset.step));
+            quantities.set(id, next);
+            syncStagePrompts(true);
+            markResultsStale("产品数量已更新");
+            saveWorkspace();
+            render();
+          };
+        });
+
+        document.querySelectorAll("[data-qty-id]").forEach((input) => {
+          input.oninput = () => {
+            quantities.set(input.dataset.qtyId, Math.max(0, Number(input.value || 0)));
+            syncStagePrompts(true);
+            markResultsStale("产品数量已更新");
+            saveWorkspace();
+            render();
+          };
+        });
+      }
+
+      function applyPreset(name) {
+        const preset = presets[name];
+        if (!preset) return;
+        activePreset = name;
+        $("customer").value = preset.customer;
+        $("roomType").value = preset.roomType;
+        $("style").value = preset.style;
+        $("spacePlan").value = preset.spacePlan;
+        products.forEach((product) => quantities.set(product.id, Number(preset.quantities[product.name] || 0)));
+        syncStagePrompts(true);
+        markResultsStale("已切换预设");
+        saveWorkspace();
+        render();
+      }
+
+      function syncPresetButtons() {
+        document.querySelectorAll("[data-preset]").forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.preset === activePreset);
+        });
+      }
+
+      function cloneCurrentSpace() {
+        const s = state();
+        const quote = quoteSnapshotForState(s);
+        return {
+          id: activeSpaceId || uid(),
+          customer: s.customer,
+          roomType: s.roomType,
+          style: s.style,
+          spacePlan: s.spacePlan,
+          products: s.products.map((product) => ({
+            id: product.id,
+            name: product.name,
+            type: product.type,
+            qty: product.qty,
+            img: product.img,
+          })),
+          generated: { ...generated },
+          quote,
+          resultMeta: JSON.parse(JSON.stringify(resultMeta)),
+          messages: { ...messages },
+          updatedAt: new Date().toISOString(),
+        };
+      }
+
+      function saveCurrentSpace(silent = false) {
+        const entry = cloneCurrentSpace();
+        const index = savedSpaces.findIndex((item) => item.id === entry.id);
+        if (index >= 0) savedSpaces[index] = entry;
+        else savedSpaces.unshift(entry);
+        activeSpaceId = entry.id;
+        saveProjectState();
+        saveWorkspace();
+        if (!silent) addStageLog("ppt", "当前空间已保存到项目总览。");
+        render();
+      }
+
+      function loadSpace(spaceId) {
+        const entry = savedSpaces.find((item) => item.id === spaceId);
+        if (!entry) return;
+        activeSpaceId = entry.id;
+        $("customer").value = entry.customer;
+        $("roomType").value = entry.roomType;
+        $("style").value = entry.style;
+        $("spacePlan").value = entry.spacePlan;
+        products.forEach((product) => {
+          const match = (entry.products || []).find((item) => item.id === product.id);
+          quantities.set(product.id, Number(match?.qty || 0));
+        });
+        Object.assign(generated, entry.generated || {});
+        if (entry.resultMeta) {
+          for (const key of ["floor", "render", "ppt"]) {
+            Object.assign(resultMeta[key], entry.resultMeta[key] || {});
+          }
+        }
+        Object.assign(messages, entry.messages || {});
+        syncStagePrompts(true);
+        saveWorkspace();
+        render();
+      }
+
+      function removeSpace(spaceId) {
+        savedSpaces = savedSpaces.filter((item) => item.id !== spaceId);
+        if (activeSpaceId === spaceId) activeSpaceId = "";
+        saveProjectState();
+        saveWorkspace();
+        render();
+      }
+
+      async function withTimeout(promise, timeoutMs, label) {
+        let timer = null;
+        const timeout = new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`${label}超时，请检查本地服务。`)), timeoutMs);
+        });
+        try {
+          return await Promise.race([promise, timeout]);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function resolveApiBase() {
+        if (location.protocol !== "file:") return "";
+        if (resolvedApiBase) {
+          try {
+            const response = await withTimeout(fetch(`${resolvedApiBase}/api/health`), 1200, "服务探测");
+            if (response.ok) return resolvedApiBase;
+          } catch {}
+        }
+        for (const base of API_CANDIDATES) {
+          try {
+            const response = await withTimeout(fetch(`${base}/api/health`), 1800, "服务探测");
+            if (response.ok) {
+              resolvedApiBase = base;
+              return base;
+            }
+          } catch {}
+        }
+        throw new Error("未检测到可用本地服务。");
+      }
+
+      function outputUrl(base, rel) {
+        return base ? `${base}/${rel}` : `/${rel}`;
+      }
+
+      function generationPrompt(kind, s) {
+        if (kind === "floor") return stageState.floor.prompt || floorPlanPrompt(s);
+        if (kind === "render-draft") return layoutDraftPrompt(s);
+        if (kind === "render") return stageState.render.prompt || renderPrompt(s);
+        return stageState.ppt.prompt || salesCopyLines(s).join("\n");
+      }
+
+      function buildGenerationForm(kind, s) {
+        const form = new FormData();
+        form.append("kind", kind);
+        form.append("prompt", generationPrompt(kind, s) + (kind === "floor" ? `\n\n补充备注：${stageState.floor.notes}` : kind === "render" || kind === "render-draft" ? `\n\n补充备注：${stageState.render.notes}` : ""));
+        form.append("products", JSON.stringify(s.products.map((product) => ({
+          id: product.id,
+          name: product.name,
+          type: product.type,
+          spec: product.spec,
+          color: product.color,
+          qty: product.qty,
+          note: product.note,
+          img: product.img,
+        }))));
+        if (files.floor) form.append("floorPlan", files.floor, files.floor.name);
+        if (generated.floor) form.append("generatedFloorUrl", generated.floor);
+        if (generated.renderDraft) form.append("generatedRenderDraftUrl", generated.renderDraft);
+        for (const file of files.custom) form.append("customFurniture", file, file.name);
+        const refs = kind === "floor" ? stageAssets.floor : kind === "render" || kind === "render-draft" ? stageAssets.render : stageAssets.ppt;
+        for (const asset of refs) form.append("stageReference", asset.file, asset.name);
+        return form;
+      }
+
+      async function generateImage(kind, options = {}) {
+        const s = state();
+        if (kind === "floor" && !files.floor) {
+          messages.floor = "请先上传平面图。";
+          addStageLog("floor", "已拦截：没有上传平面图。");
+          render();
+          return false;
+        }
+        const stage = kind === "floor" ? "floor" : "render";
+        messages[stage] = kind === "floor" ? "正在生成彩平图..." : kind === "render-draft" ? "正在生成布局草图..." : "正在生成空间效果图...";
+        render();
+        try {
+          const base = await resolveApiBase();
+          const response = await fetch(`${base}/api/generate-image`, {
+            method: "POST",
+            body: buildGenerationForm(kind, s),
+          });
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "生成失败");
+          const hash = currentConfigHash();
+          if (kind === "floor") {
+            generated.floor = outputUrl(base, result.url);
+            resultMeta.floor.hash = hash;
+            resultMeta.floor.stale = false;
+            resultMeta.floor.reason = "";
+            if (options.autoConfirm) stageState.floor.confirmed = true;
+            messages.floor = "彩平图已生成，可继续校对布局。";
+            addStageLog("floor", options.autoConfirm ? "彩平图生成完成，已自动标记为已确认。" : "彩平图生成完成，请确认后进入下一步。");
+          } else if (kind === "render-draft") {
+            generated.renderDraft = outputUrl(base, result.url);
+            messages.render = "布局草图已生成，继续细化正式效果图。";
+            addStageLog("render", "布局草图生成完成。");
+          } else {
+            generated.render = outputUrl(base, result.url);
+            resultMeta.render.hash = hash;
+            resultMeta.render.stale = false;
+            resultMeta.render.reason = "";
+            if (options.autoConfirm) stageState.render.confirmed = true;
+            messages.render = "空间效果图已生成，可继续导出PPT。";
+            addStageLog("render", options.autoConfirm ? "空间效果图生成完成，已自动标记为已确认。" : "空间效果图生成完成，请确认后继续。");
+          }
+          saveWorkspace();
+          return true;
+        } catch (error) {
+          messages[stage] = `${kind === "floor" ? "彩平图" : "效果图"}生成失败：${error.message}`;
+          addStageLog(stage, `${kind} 失败：${error.message}`);
+          return false;
+        } finally {
+          render();
+        }
+      }
+
+      async function generateRenderFlow(options = {}) {
+        const requireConfirmed = options.requireConfirmed ?? (flowMode === "review");
+        if (requireConfirmed && !stageState.floor.confirmed) {
+          messages.render = "审核模式下请先确认彩平图，再生成效果图。";
+          addStageLog("render", "已拦截：审核模式需要先确认彩平图。");
+          render();
+          return false;
+        }
+        if (!generated.floor) {
+          messages.render = "请先生成彩平图。";
+          addStageLog("render", "已拦截：缺少彩平图。");
+          render();
+          return false;
+        }
+        const draftOk = await generateImage("render-draft", options);
+        if (!draftOk) return false;
+        return generateImage("render", options);
+      }
+
+      function pptPayload() {
+        const s = state();
+        return {
+          customer: s.customer,
+          roomType: s.roomType,
+          style: s.style,
+          spacePlan: s.spacePlan,
+          products: s.products.map((product) => ({
+            id: product.id,
+            name: product.name,
+            type: product.type,
+            spec: product.spec,
+            color: product.color,
+            qty: product.qty,
+            note: product.note,
+            img: product.img,
+          })),
+          floorUrl: generated.floor,
+          renderUrl: generated.render,
+          copy: salesCopyLines(s),
+        };
+      }
+
+      async function generatePpt(options = {}) {
+        const requireConfirmed = options.requireConfirmed ?? (flowMode === "review");
+        if (requireConfirmed && !stageState.render.confirmed) {
+          messages.ppt = "审核模式下请先确认效果图，再生成PPT。";
+          addStageLog("ppt", "已拦截：审核模式需要先确认效果图。");
+          render();
+          return false;
+        }
+        if (!generated.floor || !generated.render) {
+          messages.ppt = "请先生成彩平图和效果图。";
+          addStageLog("ppt", "已拦截：缺少彩平图或效果图。");
+          render();
+          return false;
+        }
+        messages.ppt = "正在生成PPT...";
+        render();
+        try {
+          const base = await resolveApiBase();
+          const response = await fetch(`${base}/api/generate-ppt-detail`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(pptPayload()),
+          });
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "生成失败");
+          generated.ppt = outputUrl(base, result.url);
+          resultMeta.ppt.hash = currentConfigHash();
+          resultMeta.ppt.stale = false;
+          resultMeta.ppt.reason = "";
+          if (options.autoConfirm) stageState.ppt.confirmed = true;
+          messages.ppt = "PPT 已生成，可下载。";
+          addStageLog("ppt", "PPT 生成完成。");
+          saveCurrentSpace(true);
+          return true;
+        } catch (error) {
+          messages.ppt = `PPT 生成失败：${error.message}`;
+          addStageLog("ppt", `PPT 失败：${error.message}`);
+          return false;
+        } finally {
+          render();
+        }
+      }
+
+      async function runPipeline() {
+        if (pipelineRunning) return;
+        if (flowMode === "review") {
+          messages.floor = "当前为审核模式，请按步骤生成并手动确认。";
+          addStageLog("floor", "审核模式下不执行一键到底，请手动按步骤确认。");
+          render();
+          return;
+        }
+        pipelineRunning = true;
+        $("runPipeline").disabled = true;
+        $("runPipeline").textContent = "正在生成...";
+        try {
+          const floorOk = await generateImage("floor", { autoConfirm: true, requireConfirmed: false });
+          if (!floorOk) return;
+          const renderOk = await generateRenderFlow({ autoConfirm: true, requireConfirmed: false });
+          if (!renderOk) return;
+          await generatePpt({ autoConfirm: true, requireConfirmed: false });
+        } finally {
+          pipelineRunning = false;
+          $("runPipeline").disabled = false;
+          $("runPipeline").textContent = "一键生成当前空间";
+          render();
+        }
+      }
+
+      async function mergeProjectPpt() {
+        if (!savedSpaces.length) {
+          addStageLog("ppt", "项目清单为空，无法合并导出。");
+          render();
+          return;
+        }
+        try {
+          const base = await resolveApiBase();
+          const response = await fetch(`${base}/api/generate-project-ppt`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ spaces: savedSpaces }),
+          });
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "合并失败");
+          await downloadGenerated(outputUrl(base, result.url), `${state().customer}-项目总览.pptx`);
+          addStageLog("ppt", "项目总 PPT 已导出。");
+          render();
+        } catch (error) {
+          addStageLog("ppt", `项目合并失败：${error.message}`);
+          render();
+        }
+      }
+
+      async function downloadGenerated(url, fileName) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("下载失败");
+        const blob = await response.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        URL.revokeObjectURL(objectUrl);
+        link.remove();
+      }
+
+      function uploadAssetCards(stage) {
+        const items = stageAssets[stage];
+        if (!items.length) return `<div class="empty-box">当前步骤没有补充素材</div>`;
+        return `<div class="asset-grid">${items.map((item, index) => `
+          <article class="asset-card">
+            <img src="${item.preview}" alt="${escapeHtml(item.name)}" />
+            <div class="asset-meta">
+              <strong>${escapeHtml(item.name)}</strong>
+              <div class="card-actions">
+                <button class="mini-btn" type="button" data-remove-stage="${stage}" data-remove-index="${index}">移除</button>
+              </div>
+            </div>
+          </article>
+        `).join("")}</div>`;
+      }
+
+      function stagePanel(stage, step, title, description, previewUrl, buttonId, buttonText) {
+        const notesId = `${stage}Notes`;
+        const promptId = `${stage}Prompt`;
+        const inputId = `${stage}Assets`;
+        const confirmLabel = stageState[stage].confirmed ? "已确认" : "待确认";
+        const logs = stageState[stage].logs.length ? stageState[stage].logs : [{ text: "当前步骤还没有记录。", at: "" }];
+        return `
+          <section class="stage-panel">
+            <div class="stage-head">
+              <div style="display:flex; gap:12px">
+                <div class="stage-index">${step}</div>
+                <div>
+                  <strong>${title}</strong>
+                  <p>${description}</p>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button class="mini-btn" type="button" data-toggle-confirm="${stage}">${confirmLabel}</button>
+                <button class="action-btn alt" type="button" id="${buttonId}">${buttonText}</button>
+              </div>
+            </div>
+            <div class="stage-layout">
+              <div class="stack">
+                ${previewUrl ? `<img class="preview-frame" src="${previewUrl}" alt="${escapeHtml(title)}" />` : `<div class="preview-empty">${escapeHtml(title)}<br />生成结果会显示在这里</div>`}
+                <div class="stack">
+                  <div>
+                    <strong>提示词补充</strong>
+                    <textarea id="${promptId}">${escapeHtml(stageState[stage].prompt)}</textarea>
+                  </div>
+                  <div>
+                    <strong>补充备注</strong>
+                    <textarea id="${notesId}">${escapeHtml(stageState[stage].notes)}</textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="stack">
+                <div>
+                  <strong>补充素材</strong>
+                  <label class="upload-box" style="margin-top:10px; border-color: var(--line); color: var(--muted); background: var(--panel-alt)">
+                    <input id="${inputId}" type="file" accept="image/*" multiple />
+                    <div>上传该步骤专属参考图</div>
+                  </label>
+                </div>
+                ${uploadAssetCards(stage)}
+                <div>
+                  <strong>步骤记录</strong>
+                  <div class="log-list" style="margin-top:10px">
+                    ${logs.map((item) => `<div class="log-item">${escapeHtml(item.text)}${item.at ? `<br />${escapeHtml(item.at)}` : ""}</div>`).join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderFlowView() {
+        $("flowView").innerHTML = [
+          stagePanel("floor", 1, "彩平图确认", "先锁定房间外轮廓、门洞、通道和家具平面布局。", generated.floor, "generateFloor", "生成彩平图"),
+          stagePanel("render", 2, "效果图确认", "基于彩平图、布局草图和白底家具图细化正式效果图。", generated.render || generated.renderDraft, "generateRender", "生成效果图"),
+          stagePanel("ppt", 3, "PPT确认", "在前两步确定后整理汇报文件，不再改空间结构。", generated.ppt ? roomVisuals[state().roomType] || products[0]?.img : "", "generatePpt", "生成PPT"),
+        ].join("");
+
+        $("generateFloor").onclick = () => generateImage("floor", { autoConfirm: flowMode === "quick" });
+        $("generateRender").onclick = () => generateRenderFlow({ autoConfirm: flowMode === "quick", requireConfirmed: flowMode === "review" });
+        $("generatePpt").onclick = () => generatePpt({ autoConfirm: flowMode === "quick", requireConfirmed: flowMode === "review" });
+
+        for (const stage of ["floor", "render", "ppt"]) {
+          $(`${stage}Prompt`).oninput = (event) => {
+            stageState[stage].prompt = event.target.value;
+            saveWorkspace();
+          };
+          $(`${stage}Notes`).oninput = (event) => {
+            stageState[stage].notes = event.target.value;
+            saveWorkspace();
+          };
+          $(`${stage}Assets`).onchange = (event) => {
+            stageAssets[stage].forEach((asset) => asset.preview && URL.revokeObjectURL(asset.preview));
+            stageAssets[stage] = [...event.target.files].map((file) => ({
+              file,
+              name: file.name,
+              preview: URL.createObjectURL(file),
+            }));
+            markResultsStale("阶段参考图已更新");
+            addStageLog(stage, `已补充 ${stageAssets[stage].length} 张参考图。`);
+            render();
+          };
+        }
+
+        document.querySelectorAll("[data-toggle-confirm]").forEach((button) => {
+          button.onclick = () => {
+            const stage = button.dataset.toggleConfirm;
+            stageState[stage].confirmed = !stageState[stage].confirmed;
+            addStageLog(stage, stageState[stage].confirmed ? "当前步骤已确认。" : "当前步骤已取消确认。");
+            render();
+          };
+        });
+
+        document.querySelectorAll("[data-remove-stage]").forEach((button) => {
+          button.onclick = () => {
+            const stage = button.dataset.removeStage;
+            const index = Number(button.dataset.removeIndex);
+            const removed = stageAssets[stage][index];
+            if (removed?.preview) URL.revokeObjectURL(removed.preview);
+            stageAssets[stage] = stageAssets[stage].filter((_, itemIndex) => itemIndex !== index);
+            markResultsStale("阶段参考图已更新");
+            render();
+          };
+        });
+      }
+
+      function renderSelectionView() {
+        const selected = selectedProducts();
+        $("selectionView").innerHTML = selected.length ? `
+          <section class="panel">
+            <strong>已选家具清单</strong>
+            <p>${productSummary(selected)}</p>
+            <div class="selected-grid" style="margin-top:12px; grid-template-columns: repeat(2, minmax(0, 1fr));">
+              ${selected.map((product) => `
+                <article class="selected-item">
+                  <img src="${product.img}" alt="${escapeHtml(product.name)}" />
+                  <div class="selected-meta">
+                    <strong>${escapeHtml(product.name)}</strong>
+                    <span>${escapeHtml(product.type)} · ${escapeHtml(product.spec)}<br />数量 ${product.qty} · ${escapeHtml(product.color)}</span>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </section>
+        ` : `<div class="empty-box">先从左侧产品库选择家具</div>`;
+      }
+
+      function downloadQuoteExcel() {
+        const s = state();
+        const quote = quoteSnapshotForState(s);
+        const tableRows = quote.rows.map((row) => `
+          <tr>
+            <td>${row.index}</td>
+            <td>${escapeHtml(row.name)}</td>
+            <td>${escapeHtml(row.type)}</td>
+            <td>${escapeHtml(row.spec)}</td>
+            <td>${escapeHtml(row.color)}</td>
+            <td>${row.qty}</td>
+            <td>${row.unitPrice ? row.unitPrice : "待补充"}</td>
+            <td>${row.subtotal ? row.subtotal : "待补充"}</td>
+            <td>${escapeHtml(row.note)}</td>
+          </tr>
+        `).join("");
+        const html = `
+          <html>
+            <head><meta charset="UTF-8" /></head>
+            <body>
+              <h2>${escapeHtml(s.customer)} ${escapeHtml(s.roomType)} 报价清单</h2>
+              <table border="1">
+                <tr><th>序号</th><th>产品名称</th><th>分类</th><th>规格</th><th>颜色</th><th>数量</th><th>单价</th><th>小计</th><th>备注</th></tr>
+                ${tableRows || '<tr><td colspan="9">未选择产品</td></tr>'}
+                <tr><td colspan="7">合计</td><td>${quote.hasMissingPrice ? "待补充" : quote.total}</td><td>${quote.status}</td></tr>
+              </table>
+            </body>
+          </html>
+        `;
+        const blob = new Blob(["\ufeff", html], { type: "application/vnd.ms-excel;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `${s.customer}-${s.roomType}-报价清单.xls`.replace(/[\\/:*?"<>|]/g, "-");
+        document.body.appendChild(link);
+        link.click();
+        URL.revokeObjectURL(link.href);
+        link.remove();
+      }
+
+      function renderQuoteView() {
+        const s = state();
+        const quote = quoteSnapshotForState(s);
+        $("quoteView").innerHTML = `
+          <section class="panel">
+            <div class="workspace-head" style="margin-bottom:12px">
+              <div>
+                <strong>报价清单</strong>
+                <p class="tiny">按已选产品和数量自动生成，单价为空时标记为待补充。</p>
+              </div>
+              <div class="card-actions">
+                <button class="mini-btn" type="button" id="downloadQuoteSheet">下载报价清单</button>
+              </div>
+            </div>
+            <div style="overflow:auto;border:1px solid var(--line);background:var(--panel-alt);">
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                  <tr>
+                    <th style="padding:8px;border-bottom:1px solid var(--line);text-align:left;">序号</th>
+                    <th style="padding:8px;border-bottom:1px solid var(--line);text-align:left;">产品</th>
+                    <th style="padding:8px;border-bottom:1px solid var(--line);text-align:left;">分类</th>
+                    <th style="padding:8px;border-bottom:1px solid var(--line);text-align:left;">规格</th>
+                    <th style="padding:8px;border-bottom:1px solid var(--line);text-align:left;">颜色</th>
+                    <th style="padding:8px;border-bottom:1px solid var(--line);text-align:left;">数量</th>
+                    <th style="padding:8px;border-bottom:1px solid var(--line);text-align:left;">单价</th>
+                    <th style="padding:8px;border-bottom:1px solid var(--line);text-align:left;">小计</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${quote.rows.length ? quote.rows.map((row) => `
+                    <tr>
+                      <td style="padding:8px;border-bottom:1px solid var(--line);">${row.index}</td>
+                      <td style="padding:8px;border-bottom:1px solid var(--line);">${escapeHtml(row.name)}</td>
+                      <td style="padding:8px;border-bottom:1px solid var(--line);">${escapeHtml(row.type)}</td>
+                      <td style="padding:8px;border-bottom:1px solid var(--line);">${escapeHtml(row.spec)}</td>
+                      <td style="padding:8px;border-bottom:1px solid var(--line);">${escapeHtml(row.color)}</td>
+                      <td style="padding:8px;border-bottom:1px solid var(--line);">${row.qty}</td>
+                      <td style="padding:8px;border-bottom:1px solid var(--line);">${row.unitPrice ? row.unitPrice : "待补充"}</td>
+                      <td style="padding:8px;border-bottom:1px solid var(--line);">${row.subtotal ? row.subtotal : "待补充"}</td>
+                    </tr>
+                  `).join("") : '<tr><td colspan="8" style="padding:12px;color:var(--muted);">还没有已选产品</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+            <p class="tiny" style="margin-top:10px;">报价状态：${quote.status}，合计：${quote.hasMissingPrice ? "待补充" : quote.total}</p>
+          </section>
+        `;
+        $("downloadQuoteSheet").onclick = () => downloadQuoteExcel();
+      }
+
+      function renderProjectView() {
+        const overview = [
+          { label: "已保存空间", value: savedSpaces.length },
+          { label: "彩平图完成", value: savedSpaces.filter((item) => item.generated?.floor).length },
+          { label: "效果图完成", value: savedSpaces.filter((item) => item.generated?.render).length },
+          { label: "PPT完成", value: savedSpaces.filter((item) => item.generated?.ppt).length },
+        ];
+        $("projectView").innerHTML = `
+          <section class="panel">
+            <strong>项目总览</strong>
+            <div class="summary-grid" style="margin-top:12px">
+              ${overview.map((item) => `<div class="summary-card"><strong>${item.value}</strong><span>${item.label}</span></div>`).join("")}
+            </div>
+            <div class="overview-grid">
+              ${savedSpaces.length ? savedSpaces.map((item) => `
+                <article class="overview-card">
+                  <strong>${escapeHtml(item.roomType)}</strong>
+                  <span>${escapeHtml(item.customer)}<br />${item.products.length}类家具 · ${escapeHtml(item.style)}<br />彩平图 ${item.generated?.floor ? "已完成" : "未完成"} · 效果图 ${item.generated?.render ? "已完成" : "未完成"} · PPT ${item.generated?.ppt ? "已完成" : "未完成"}<br />报价状态 ${escapeHtml(quoteStatusLabel(item))}</span>
+                </article>
+              `).join("") : `<div class="empty-box">还没有保存空间</div>`}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderTabs() {
+        $("flowView").style.display = activeTab === "flow" ? "" : "none";
+        $("selectionView").style.display = activeTab === "selection" ? "" : "none";
+        $("quoteView").style.display = activeTab === "quote" ? "" : "none";
+        $("projectView").style.display = activeTab === "project" ? "" : "none";
+        document.querySelectorAll("[data-tab]").forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.tab === activeTab);
+        });
+      }
+
+      function renderSummary() {
+        const s = state();
+        const totalQty = s.products.reduce((sum, product) => sum + product.qty, 0);
+        const items = [
+          { value: s.products.length, label: "已选家具类型" },
+          { value: totalQty, label: "家具总件数" },
+          { value: generated.render ? "已生成" : "待生成", label: "主效果图状态" },
+          { value: generated.ppt ? "可下载" : "待生成", label: "PPT交付状态" },
+        ];
+        $("summaryGrid").innerHTML = items.map((item) => `
+          <article class="summary-card">
+            <strong>${escapeHtml(item.value)}</strong>
+            <span>${escapeHtml(item.label)}</span>
+          </article>
+        `).join("");
+      }
+
+      function renderHero() {
+        const s = state();
+        const hero = generated.render || generated.floor || roomVisuals[s.roomType] || products[0]?.img || "";
+        $("heroImage").src = hero;
+        $("heroTitle").textContent = generated.render ? `${s.roomType} 效果图已生成` : `${s.roomType} 项目预览`;
+        $("heroText").textContent = generated.render
+          ? "空间效果图已经锁定，可继续下载PPT或保存到项目总览。"
+          : "先锁定彩平图，再用布局草图和白底家具图收紧效果图一致性。";
+      }
+
+      function renderDeliverables() {
+        const s = state();
+        syncStaleByHash();
+        const staleLine = "当前结果基于旧配置生成，请重新生成。";
+        const cards = [
+          { key: "floor", title: "彩平图", text: resultMeta.floor.stale ? staleLine : messages.floor, url: generated.floor, download: `${s.customer}-${s.roomType}-彩平图.png` },
+          { key: "render", title: "空间效果图", text: resultMeta.render.stale ? staleLine : messages.render, url: generated.render, download: `${s.customer}-${s.roomType}-效果图.png` },
+          { key: "ppt", title: "PPT", text: resultMeta.ppt.stale ? staleLine : messages.ppt, url: generated.ppt, download: `${s.customer}-${s.roomType}-方案汇报.pptx` },
+        ];
+        $("deliverablesPanel").innerHTML = cards.map((item) => `
+          <article class="result-card">
+            <strong>${item.title}</strong>
+            <span>${escapeHtml(item.text)}</span>
+            ${item.url && item.key !== "ppt" ? `<img class="result-thumb" src="${item.url}" alt="${item.title}" />` : ""}
+            <div class="card-actions" style="margin-top:10px">
+              ${item.url ? `<button class="mini-btn" type="button" data-download="${item.key}">下载</button>` : ""}
+            </div>
+          </article>
+        `).join("");
+        document.querySelectorAll("[data-download]").forEach((button) => {
+          const item = cards.find((card) => card.key === button.dataset.download);
+          button.onclick = () => downloadGenerated(item.url, item.download);
+        });
+      }
+
+      function renderCurrentStatus() {
+        const s = state();
+        $("currentStatus").innerHTML = [
+          { title: "当前客户", text: s.customer },
+          { title: "空间类型", text: s.roomType },
+          { title: "方案风格", text: s.style },
+          { title: "家具清单", text: productSummary(s.products) },
+        ].map((item) => `<article class="overview-card"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.text)}</span></article>`).join("");
+      }
+
+      function renderGlobalLogs() {
+        const logs = [...stageState.floor.logs, ...stageState.render.logs, ...stageState.ppt.logs]
+          .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+          .slice(0, 10);
+        $("globalLogs").innerHTML = logs.length
+          ? logs.map((item) => `<div class="log-item">${escapeHtml(item.text)}${item.at ? `<br />${escapeHtml(item.at)}` : ""}</div>`).join("")
+          : `<div class="empty-box">当前还没有记录</div>`;
+      }
+
+      function renderSavedSpacesPanel() {
+        $("savedSpacesPanel").innerHTML = savedSpaces.length
+          ? savedSpaces.map((item) => `
+              <article class="project-card">
+                <strong>${escapeHtml(item.roomType)}</strong>
+                <span>${escapeHtml(item.customer)}<br />${item.products.length}类家具 · ${escapeHtml(item.style)}</span>
+                <div class="card-actions" style="margin-top:10px">
+                  <button class="mini-btn" type="button" data-load-space="${item.id}">查看</button>
+                  <button class="mini-btn" type="button" data-remove-space="${item.id}">删除</button>
+                </div>
+              </article>
+            `).join("")
+          : `<div class="empty-box">每完成一个空间后，先保存到这里。</div>`;
+
+        document.querySelectorAll("[data-load-space]").forEach((button) => {
+          button.onclick = () => loadSpace(button.dataset.loadSpace);
+        });
+        document.querySelectorAll("[data-remove-space]").forEach((button) => {
+          button.onclick = () => removeSpace(button.dataset.removeSpace);
+        });
+      }
+
+      function renderCustomFiles() {
+        $("customChips").innerHTML = files.custom.map((file) => `<span class="chip">${escapeHtml(file.name)}</span>`).join("");
+      }
+
+      function renderUploads() {
+        $("floorUploadContent").innerHTML = files.floor
+          ? `<img class="preview-thumb" src="${floorPreviewUrl}" alt="${escapeHtml(files.floor.name)}" />`
+          : "上传房间平面图，作为彩平图与效果图的几何依据";
+      }
+
+      function render() {
+        syncPresetButtons();
+        renderLibrary();
+        renderSummary();
+        renderHero();
+        renderDeliverables();
+        renderCurrentStatus();
+        renderGlobalLogs();
+        renderSavedSpacesPanel();
+        renderCustomFiles();
+        renderFlowView();
+        renderSelectionView();
+        renderQuoteView();
+        renderProjectView();
+        renderTabs();
+        const flowModeInput = $("flowMode");
+        if (flowModeInput && flowModeInput.value !== flowMode) flowModeInput.value = flowMode;
+        $("pageTitle").textContent = `${state().customer} · ${state().roomType}`;
+        $("pageIntro").textContent = `当前已选 ${selectedProducts().length} 类家具，采用 ${state().style} 方向。`;
+        saveWorkspace();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll("[data-preset]").forEach((button) => {
+          button.onclick = () => applyPreset(button.dataset.preset);
+        });
+
+        $("customer").oninput = () => { activePreset = ""; syncStagePrompts(true); markResultsStale("客户信息已更新"); render(); };
+        $("roomType").onchange = () => { activePreset = ""; syncStagePrompts(true); markResultsStale("空间类型已更新"); render(); };
+        $("style").oninput = () => { activePreset = ""; syncStagePrompts(true); markResultsStale("风格已更新"); render(); };
+        $("spacePlan").oninput = () => { activePreset = ""; syncStagePrompts(true); markResultsStale("空间方案已更新"); render(); };
+        $("categoryFilter").onchange = () => renderLibrary();
+        $("productSearch").oninput = () => renderLibrary();
+        $("runPipeline").onclick = () => runPipeline();
+        $("saveSpace").onclick = () => saveCurrentSpace(false);
+        $("mergeProject").onclick = () => mergeProjectPpt();
+        $("flowMode").onchange = (event) => {
+          flowMode = event.target.value || "quick";
+          addStageLog("floor", flowMode === "quick" ? "已切换到快速模式。支持一键到底。" : "已切换到审核模式。需逐步确认。");
+          render();
+        };
+
+        $("floorInput").onchange = (event) => {
+          const [file] = event.target.files;
+          if (floorPreviewUrl) URL.revokeObjectURL(floorPreviewUrl);
+          files.floor = file || null;
+          floorPreviewUrl = files.floor ? URL.createObjectURL(files.floor) : "";
+          markResultsStale("平面图已更新");
+          renderUploads();
+          render();
+        };
+
+        $("customInput").onchange = (event) => {
+          files.custom = [...event.target.files];
+          markResultsStale("补充图已更新");
+          render();
+        };
+
+        document.querySelectorAll("[data-tab]").forEach((button) => {
+          button.onclick = () => {
+            activeTab = button.dataset.tab;
+            renderTabs();
+          };
+        });
+      }
+
+      buildCategoryFilter();
+      loadProjectState();
+      const restored = loadWorkspace();
+      if (!restored) applyPreset("boss");
+      else syncStagePrompts(false);
+      bindEvents();
+      renderUploads();
+      render();
+    </script>
+  </body>
+</html>

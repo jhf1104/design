@@ -1,0 +1,2771 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo V1 · 办公家具销售方案生成器</title>
+    <style>
+      :root {
+        --ink: #171715;
+        --muted: #6f6a60;
+        --line: #ded8ce;
+        --paper: #f5f1e8;
+        --panel: #fffdf8;
+        --dark: #151513;
+        --walnut: #a77649;
+        --yellow: #f4dc16;
+        --green: #667464;
+        --blue: #536978;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(380px, 460px) minmax(0, 1fr);
+      }
+
+      .control {
+        position: sticky;
+        top: 0;
+        min-height: 100vh;
+        max-height: 100vh;
+        padding: 28px;
+        background: var(--dark);
+        color: #f3f0e8;
+        border-right: 1px solid rgba(255, 255, 255, 0.12);
+        overflow-y: auto;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 26px;
+      }
+
+      .mark {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        background: var(--yellow);
+        color: #111;
+        font-weight: 900;
+      }
+
+      .brand strong {
+        display: block;
+        font-size: 18px;
+      }
+
+      .brand span {
+        color: rgba(243, 240, 232, 0.68);
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .step {
+        margin: 24px 0 12px;
+        color: var(--yellow);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .field {
+        margin-bottom: 16px;
+      }
+
+      .field label,
+      .upload-title {
+        display: block;
+        margin-bottom: 8px;
+        color: rgba(243, 240, 232, 0.76);
+        font-size: 13px;
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        border: 1px solid rgba(243, 240, 232, 0.18);
+        background: rgba(255, 255, 255, 0.06);
+        color: #f3f0e8;
+        padding: 12px 13px;
+        outline: none;
+      }
+
+      .field select option {
+        color: #171715;
+      }
+
+      .field textarea {
+        min-height: 104px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+
+      .preset-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: -4px 0 18px;
+      }
+
+      .preset-btn {
+        min-height: 38px;
+        border: 1px solid rgba(243, 240, 232, 0.16);
+        background: rgba(255, 255, 255, 0.055);
+        color: rgba(243, 240, 232, 0.78);
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      .preset-btn.is-active {
+        border-color: var(--yellow);
+        background: var(--yellow);
+        color: #111;
+      }
+
+      .upload {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 128px;
+        padding: 16px;
+        border: 1px dashed rgba(243, 240, 232, 0.32);
+        background: rgba(255, 255, 255, 0.04);
+        color: rgba(243, 240, 232, 0.7);
+        text-align: center;
+        cursor: pointer;
+      }
+
+      .upload input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .upload-preview {
+        display: none;
+        width: 100%;
+        max-height: 160px;
+        object-fit: contain;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .upload.has-image .upload-hint {
+        display: none;
+      }
+
+      .upload.has-image .upload-preview {
+        display: block;
+      }
+
+      .library {
+        display: grid;
+        gap: 10px;
+        max-height: 460px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .library-tools {
+        display: grid;
+        grid-template-columns: 138px 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .library-tools select,
+      .library-tools input {
+        width: 100%;
+        border: 1px solid rgba(243, 240, 232, 0.18);
+        background: rgba(255, 255, 255, 0.06);
+        color: #f3f0e8;
+        padding: 10px 11px;
+        outline: none;
+      }
+
+      .library-tools select option {
+        color: #171715;
+      }
+
+      .library-count {
+        margin: 0 0 10px;
+        color: rgba(243, 240, 232, 0.58);
+        font-size: 12px;
+      }
+
+      .empty-state {
+        padding: 18px;
+        border: 1px solid rgba(243, 240, 232, 0.14);
+        color: rgba(243, 240, 232, 0.62);
+        text-align: center;
+        line-height: 1.6;
+      }
+
+      .product-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: 66px minmax(0, 1fr) 82px;
+        gap: 12px;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid rgba(243, 240, 232, 0.16);
+        background: rgba(255, 255, 255, 0.045);
+        cursor: pointer;
+        transition: border-color 0.18s ease, background 0.18s ease;
+      }
+
+      .product-card.is-selected {
+        border-color: var(--yellow);
+        background: rgba(244, 220, 22, 0.08);
+      }
+
+      .product-card img {
+        width: 66px;
+        height: 82px;
+        object-fit: cover;
+        background: #fff;
+        border: 2px solid transparent;
+      }
+
+      .product-card.is-selected img {
+        border-color: var(--yellow);
+      }
+
+      .select-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: none;
+        background: var(--yellow);
+        color: #111;
+        padding: 3px 7px;
+        font-size: 11px;
+        font-weight: 900;
+      }
+
+      .product-card.is-selected .select-badge {
+        display: block;
+      }
+
+      .product-card strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .product-card small {
+        display: -webkit-box;
+        overflow: hidden;
+        color: rgba(243, 240, 232, 0.6);
+        line-height: 1.4;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .qty {
+        display: grid;
+        grid-template-columns: 26px 1fr 26px;
+        align-items: center;
+        border: 1px solid rgba(243, 240, 232, 0.18);
+      }
+
+      .qty button {
+        height: 30px;
+        border: 0;
+        background: transparent;
+        color: var(--yellow);
+        cursor: pointer;
+      }
+
+      .qty input {
+        width: 100%;
+        height: 30px;
+        border: 0;
+        background: transparent;
+        color: #f3f0e8;
+        text-align: center;
+        padding: 0;
+      }
+
+      .selected-panel {
+        margin-top: 14px;
+        border: 1px solid rgba(243, 240, 232, 0.16);
+        background: rgba(255, 255, 255, 0.045);
+      }
+
+      .selected-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px;
+        border-bottom: 1px solid rgba(243, 240, 232, 0.12);
+        color: rgba(243, 240, 232, 0.78);
+        font-size: 13px;
+      }
+
+      .selected-list {
+        display: grid;
+        gap: 0;
+      }
+
+      .selected-item {
+        display: grid;
+        grid-template-columns: 46px minmax(0, 1fr) 82px 30px;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(243, 240, 232, 0.1);
+      }
+
+      .selected-item:last-child {
+        border-bottom: 0;
+      }
+
+      .selected-item img {
+        width: 46px;
+        height: 46px;
+        object-fit: cover;
+        background: #fff;
+      }
+
+      .selected-item strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .selected-item small {
+        color: rgba(243, 240, 232, 0.56);
+      }
+
+      .remove-btn {
+        width: 30px;
+        height: 30px;
+        border: 1px solid rgba(243, 240, 232, 0.16);
+        background: transparent;
+        color: rgba(243, 240, 232, 0.7);
+        cursor: pointer;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .primary,
+      .icon-btn {
+        border: 0;
+        background: var(--yellow);
+        color: #111;
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      .primary {
+        height: 50px;
+      }
+
+      .icon-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 22px;
+      }
+
+      .workspace {
+        min-width: 0;
+        padding: 30px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+
+      .topbar h1 {
+        margin: 0;
+        font-size: clamp(30px, 4vw, 56px);
+        line-height: 1.05;
+      }
+
+      .status {
+        min-width: 180px;
+        border-left: 5px solid var(--yellow);
+        padding: 10px 0 10px 16px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: -10px 0 24px;
+      }
+
+      .project-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: start;
+        margin: 0 0 24px;
+      }
+
+      .project-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+      }
+
+      .project-item,
+      .project-empty {
+        min-height: 96px;
+        padding: 14px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+      }
+
+      .project-item.is-active {
+        border-color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--ink);
+      }
+
+      .project-item strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 15px;
+      }
+
+      .project-item span,
+      .project-empty {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .project-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+
+      .mini-btn {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        min-height: 34px;
+        padding: 0 12px;
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      .status-card {
+        min-height: 74px;
+        padding: 14px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+      }
+
+      .status-card strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 20px;
+      }
+
+      .status-card span {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(330px, 0.9fr) minmax(460px, 1.1fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .render-card {
+        background: var(--dark);
+        color: #f3f0e8;
+      }
+
+      .render-stage {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+
+      .render-stage img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.9;
+      }
+
+      .render-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 24px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.72));
+      }
+
+      .render-overlay h2 {
+        margin: 0 0 10px;
+        font-size: 30px;
+      }
+
+      .render-overlay p {
+        margin: 0;
+        color: rgba(243, 240, 232, 0.78);
+        line-height: 1.55;
+      }
+
+      .thumb-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        padding: 12px;
+      }
+
+      .thumb-strip img,
+      .empty-thumb {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .empty-thumb {
+        display: grid;
+        place-items: center;
+        color: rgba(243, 240, 232, 0.48);
+        font-size: 12px;
+        text-align: center;
+        padding: 8px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 8px;
+        padding-bottom: 14px;
+        overflow-x: auto;
+      }
+
+      .tab {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--muted);
+        height: 38px;
+        padding: 0 14px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .tab.active {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: #fff;
+      }
+
+      .sheet {
+        background: var(--panel);
+        border: 1px solid var(--line);
+      }
+
+      .sheet-section {
+        padding: 24px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .sheet-section:last-child {
+        border-bottom: 0;
+      }
+
+      .stage-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+        gap: 0;
+      }
+
+      .stage-main {
+        border-right: 1px solid var(--line);
+      }
+
+      .stage-side {
+        background: #faf7f1;
+      }
+
+      .stage-card {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .stage-card:last-child {
+        border-bottom: 0;
+      }
+
+      .stage-card h4 {
+        margin: 0 0 10px;
+        font-size: 16px;
+      }
+
+      .stage-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .stage-textarea {
+        width: 100%;
+        min-height: 120px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        padding: 12px;
+        line-height: 1.6;
+      }
+
+      .stage-log {
+        display: grid;
+        gap: 8px;
+      }
+
+      .stage-log-item {
+        padding: 10px 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: #4b463d;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .stage-upload {
+        position: relative;
+        display: block;
+        padding: 12px;
+        border: 1px dashed var(--line);
+        background: #fff;
+        color: var(--muted);
+        text-align: center;
+        cursor: pointer;
+      }
+
+      .stage-upload input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .stage-file-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .stage-file-item {
+        display: grid;
+        gap: 8px;
+        padding: 8px;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: #4b463d;
+        font-size: 12px;
+      }
+
+      .stage-file-thumb {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: #f1ede5;
+        border: 1px solid var(--line);
+      }
+
+      .stage-file-name {
+        line-height: 1.5;
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .stage-file-empty {
+        grid-column: 1 / -1;
+        padding: 10px 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .overview-band {
+        margin: 0 0 24px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+      }
+
+      .overview-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+      }
+
+      .overview-spaces {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+        padding: 16px 20px 20px;
+        border-top: 1px solid var(--line);
+      }
+
+      .overview-space {
+        padding: 14px;
+        background: #fff;
+        border: 1px solid var(--line);
+      }
+
+      .overview-space strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+
+      .overview-space span {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .overview-cell {
+        padding: 16px 20px;
+        border-right: 1px solid var(--line);
+      }
+
+      .overview-cell:last-child {
+        border-right: 0;
+      }
+
+      .overview-cell strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 22px;
+      }
+
+      .overview-cell span {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .stage-controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+
+      .stage-pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 10px;
+        background: rgba(83, 105, 120, 0.1);
+        color: var(--blue);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .eyebrow {
+        margin-bottom: 12px;
+        color: var(--walnut);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .sheet h3 {
+        margin: 0 0 12px;
+        font-size: 26px;
+        line-height: 1.18;
+      }
+
+      .sheet p,
+      .sheet li {
+        color: #464239;
+        font-size: 15px;
+        line-height: 1.72;
+      }
+
+      .sheet ul {
+        margin: 0;
+        padding-left: 19px;
+      }
+
+      .prompt-box,
+      .copy-block {
+        white-space: pre-wrap;
+        background: #f0ebe2;
+        border-left: 5px solid var(--green);
+        padding: 16px;
+        color: #363228;
+        line-height: 1.7;
+      }
+
+      .deliverable-frame {
+        aspect-ratio: 16 / 9;
+        position: relative;
+        overflow: hidden;
+        background: #e9e4db;
+        border: 1px solid var(--line);
+      }
+
+      .deliverable-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .deliverable-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 24px;
+        background: linear-gradient(180deg, rgba(18, 18, 16, 0.06), rgba(18, 18, 16, 0.72));
+        color: #fff;
+      }
+
+      .deliverable-overlay h3 {
+        margin: 0 0 8px;
+        color: #fff;
+      }
+
+      .deliverable-overlay p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .board-16x9 {
+        aspect-ratio: 16 / 9;
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 22px;
+        padding: 28px;
+        background: #efebe2;
+        border: 1px solid var(--line);
+      }
+
+      .board-main {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .board-main h3 {
+        font-size: 34px;
+      }
+
+      .board-side {
+        display: grid;
+        gap: 12px;
+      }
+
+      .board-side img {
+        width: 100%;
+        min-height: 0;
+        object-fit: cover;
+        background: #fff;
+      }
+
+      .ppt-page {
+        aspect-ratio: 16 / 9;
+        padding: 28px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        background: #efebe2;
+        border: 1px solid var(--line);
+      }
+
+      .ppt-page img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .ppt-page h3 {
+        font-size: 30px;
+      }
+
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      .data-table th,
+      .data-table td {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .data-table th {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .download-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .download-btn {
+        border: 0;
+        background: var(--ink);
+        color: #fff;
+        padding: 11px 16px;
+        cursor: pointer;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .download-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .download-btn[disabled] {
+        opacity: 0.55;
+        cursor: wait;
+      }
+
+      .section-badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 0 12px;
+        background: rgba(102, 116, 100, 0.12);
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .result-message {
+        margin-top: 12px;
+        padding: 12px 14px;
+        background: #f0ebe2;
+        color: #4b463d;
+        border-left: 5px solid var(--yellow);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .quote-note {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @media (max-width: 1080px) {
+        .app,
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .control {
+          position: static;
+          min-height: auto;
+          max-height: none;
+        }
+
+        .status-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 640px) {
+        .control,
+        .workspace {
+          padding: 20px;
+        }
+
+        .topbar {
+          display: grid;
+        }
+
+        .topbar h1 {
+          font-size: 30px;
+        }
+
+        .product-card {
+          grid-template-columns: 58px minmax(0, 1fr);
+        }
+
+        .product-card .qty {
+          grid-column: 1 / -1;
+        }
+
+        .selected-item {
+          grid-template-columns: 42px minmax(0, 1fr) 30px;
+        }
+
+        .selected-item .qty {
+          grid-column: 2 / -1;
+        }
+
+        .status-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .download-row {
+          display: grid;
+          align-items: start;
+        }
+
+        .stage-grid,
+        .overview-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .stage-main {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+      }
+
+      @media print {
+        .control,
+        .topbar,
+        .render-card,
+        .tabs {
+          display: none;
+        }
+
+        .app,
+        .layout {
+          display: block;
+        }
+
+        .workspace {
+          padding: 0;
+        }
+
+        .sheet {
+          border: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <aside class="control">
+        <div class="brand">
+          <div class="mark">B1</div>
+          <div>
+            <strong>办公家具销售方案生成器</strong>
+            <span>Render · Proposal · PPT</span>
+          </div>
+        </div>
+
+        <div class="step">01 客户与空间</div>
+        <div class="field">
+          <label for="customer">客户名称</label>
+          <input id="customer" value="某科技公司总经理办公室" />
+        </div>
+        <div class="field">
+          <label for="roomType">空间类型</label>
+          <select id="roomType">
+            <option>老板办公室</option>
+            <option>总经理室</option>
+            <option>财务室</option>
+            <option>小会议室</option>
+            <option>大会议室</option>
+            <option>小办公室</option>
+            <option>公共办公区</option>
+            <option>接待室</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="style">效果风格</label>
+          <select id="style">
+            <option value="沉稳高级">沉稳高级</option>
+            <option value="现代极简">现代极简</option>
+            <option value="温润商务">温润商务</option>
+            <option value="高端接待">高端接待</option>
+          </select>
+        </div>
+        <div class="preset-row" aria-label="快速场景">
+          <button class="preset-btn is-active" type="button" data-preset="boss">老板室</button>
+          <button class="preset-btn" type="button" data-preset="meeting">会议室</button>
+          <button class="preset-btn" type="button" data-preset="office">办公区</button>
+        </div>
+
+        <div class="step">02 上传平面图</div>
+        <label class="upload" id="floorUpload">
+          <input id="floorPlan" type="file" accept="image/*" />
+          <span class="upload-hint">提交房间平面图<br />支持 JPG / PNG</span>
+          <img class="upload-preview" id="floorPreview" alt="房间平面图预览" />
+        </label>
+
+        <div class="step">03 从产品库文件读取并选择家具</div>
+        <div class="library-tools">
+          <select id="categoryFilter"></select>
+          <input id="productSearch" placeholder="搜索产品名称" />
+        </div>
+        <div class="library-count" id="libraryCount">正在读取产品库...</div>
+        <div class="library" id="productLibrary"></div>
+        <div class="selected-panel">
+          <div class="selected-head">
+            <strong>已选产品清单</strong>
+            <span id="selectedCount">0 件</span>
+          </div>
+          <div class="selected-list" id="selectedList"></div>
+        </div>
+
+        <div class="step">04 上传补充白底单图</div>
+        <label class="upload" id="customUpload">
+          <input id="customFurniture" type="file" accept="image/*" multiple />
+          <span class="upload-hint">可提交客户指定家具白底单图<br />多张图片会进入生成参考</span>
+          <img class="upload-preview" id="customPreview" alt="家具白底图预览" />
+        </label>
+
+        <div class="step">05 空间方案提示</div>
+        <div class="field">
+          <label for="spacePlan">空间方案</label>
+          <textarea id="spacePlan">围绕班台、文件柜、会客沙发与茶几形成完整老板室方案；桌后强调收纳展示，桌前预留双人沟通区，整体以胡桃木、哑光黑和微水泥空间为主，保持专业、有决策感。</textarea>
+        </div>
+
+        <div class="actions">
+          <select id="flowMode" title="生成模式">
+            <option value="quick">快速生成模式</option>
+            <option value="pro">专业确认模式</option>
+          </select>
+          <button class="primary" id="generate">更新方案预览</button>
+          <button class="icon-btn" id="print" title="导出 PPT 详情页 PDF">⇩</button>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <div class="topbar">
+          <h1 id="pageTitle">办公家具空间方案</h1>
+          <div class="status" id="status">等待提交生成<br />效果图、说明、文案、PPT</div>
+        </div>
+        <div class="status-grid" id="statusGrid"></div>
+        <div class="project-bar">
+          <div class="project-list" id="projectList"></div>
+          <button class="mini-btn" id="saveSpace" type="button">保存当前空间</button>
+        </div>
+        <div class="overview-band">
+          <div class="overview-head">
+            <div>
+              <div class="eyebrow">Project Overview</div>
+              <h3 style="margin:0;">项目总览与合并导出</h3>
+            </div>
+            <div class="download-actions">
+              <button class="mini-btn" id="mergeProjectPpt" type="button">合并导出PPT</button>
+            </div>
+          </div>
+          <div class="overview-grid" id="overviewGrid"></div>
+          <div class="overview-spaces" id="overviewSpaces"></div>
+        </div>
+
+        <div class="layout">
+          <section class="render-card">
+            <div class="render-stage">
+              <img id="renderImage" src="assets/products/班台/大工字腿升降班台.jpg" alt="房间效果图预览" />
+              <div class="render-overlay">
+                <h2 id="renderTitle">房间效果图预览</h2>
+                <p id="renderText">提交平面图和家具后，这里展示生成效果图预览；当前 Demo 会先生成可用于图像模型的完整提示词和销售方案。</p>
+              </div>
+            </div>
+            <div class="thumb-strip" id="thumbStrip"></div>
+          </section>
+
+          <section>
+            <div class="tabs">
+              <button class="tab active" data-tab="floor">彩平图</button>
+              <button class="tab" data-tab="render">空间效果图</button>
+              <button class="tab" data-tab="board">方案说明看板</button>
+              <button class="tab" data-tab="quote">报价清单</button>
+              <button class="tab" data-tab="ppt">PPT详情页</button>
+            </div>
+
+            <article class="sheet" id="floorTab"></article>
+            <article class="sheet hidden" id="renderTab"></article>
+            <article class="sheet hidden" id="boardTab"></article>
+            <article class="sheet hidden" id="quoteTab"></article>
+            <article class="sheet hidden" id="pptTab"></article>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="products-data.js"></script>
+    <script>
+      const products = window.PRODUCT_LIBRARY || [
+        { id: "qj-desk", name: "曲江长支撑班台", type: "班台", spec: "2000*1600*750mm", color: "朗月胡桃+黑色", img: "assets/products/班台/大工字腿升降班台.jpg", qty: 0, note: "坐立切换、隐藏走线、圆润副台" },
+      ];
+
+      const roomVisuals = {
+        老板办公室: "assets/products/班台/大工字腿升降班台.jpg",
+        总经理室: "assets/products/班台/G38长支撑班台.jpg",
+        财务室: "assets/products/文件柜/33文件柜.jpg",
+        小会议室: "assets/products/会议桌/酷三角板腿会议桌.jpg",
+        大会议室: "assets/products/会议桌/圆弧斜板腿会议桌.jpg",
+        小办公室: "assets/products/班台/640口子腿.jpg",
+        公共办公区: "assets/products/工位/ABBY25对桌包布（4人位）.jpg",
+        接待室: "assets/products/沙发/风范100扶手沙发.jpg",
+      };
+
+      const presetConfigs = {
+        boss: {
+          customer: "某科技公司总经理办公室",
+          roomType: "老板办公室",
+          style: "沉稳高级",
+          spacePlan: "围绕班台、文件柜、会客沙发与茶几形成完整老板室方案；桌后强调收纳展示，桌前预留双人沟通区，整体以胡桃木、哑光黑和微水泥空间为主，保持专业、有决策感。",
+          quantities: {
+            "大工字腿升降班台": 1,
+            "G38柜子": 1,
+            "01-1": 1,
+            "风范100扶手沙发": 1,
+            "大菱形方茶几": 1,
+          },
+        },
+        meeting: {
+          customer: "某制造企业小会议室",
+          roomType: "小会议室",
+          style: "现代极简",
+          spacePlan: "以会议桌为中心组织 6 人讨论场景，入口侧保持清晰通道，墙面预留投屏和书写位置；家具线条干净，颜色低饱和，适合内部会议与客户短会。",
+          quantities: {
+            "酷三角板腿会议桌": 1,
+            "01-2": 6,
+            "31文件柜": 1,
+          },
+        },
+        office: {
+          customer: "某互联网公司公共办公区",
+          roomType: "公共办公区",
+          style: "温润商务",
+          spacePlan: "采用对桌工位形成高效办公单元，柜体贴近墙面释放通道，办公椅统一材质和色彩；整体强调密度、秩序和后续扩展，适合团队快速落地。",
+          quantities: {
+            "ABBY25对桌包布（4人位）": 3,
+            "01-3": 12,
+            "33文件柜": 2,
+          },
+        },
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const files = { floor: null, custom: [] };
+      let activePreset = "boss";
+      const quantities = new Map(products.map((product) => [product.id, Number(product.qty || presetConfigs.boss.quantities[product.name] || 0)]));
+      const generated = { floor: null, renderDraft: null, render: null, ppt: null };
+      const messages = { floor: "等待生成彩平图。", render: "等待生成空间效果图。", ppt: "等待生成 PPT 详情页。" };
+      const staleState = { floor: false, render: false, ppt: false };
+      const API_BASE = location.protocol === "file:" ? "http://127.0.0.1:8787" : "";
+      const API_CANDIDATES = location.protocol === "file:"
+        ? ["http://127.0.0.1:8787", "http://127.0.0.1:8790"]
+        : [""];
+      let resolvedApiBase = API_BASE;
+      const BRAND_LOGO = "assets/brand/bear-one-logo.jpg";
+      const DEFAULT_VISUAL = "assets/products/班台/大工字腿升降班台.jpg";
+      const PROJECT_STORAGE_KEY = "qujiang-proposal-project-spaces-v1";
+      const STAGE_STORAGE_KEY = "qujiang-proposal-stage-workspace-v1";
+      let activeCategory = "全部";
+      let searchTerm = "";
+      let pipelineRunning = false;
+      let savedSpaces = [];
+      let activeSpaceId = "";
+      const stageAssets = {
+        floor: [],
+        render: [],
+        ppt: [],
+      };
+      let stageState = {
+        floor: { prompt: "", notes: "", confirmed: false, logs: [] },
+        render: { prompt: "", notes: "", confirmed: false, logs: [] },
+        ppt: { prompt: "", notes: "", confirmed: false, logs: [] },
+      };
+
+      function buildCategoryFilter() {
+        const categories = ["全部", ...new Set(products.map((product) => product.type).filter(Boolean))];
+        $("categoryFilter").innerHTML = categories.map((category) => `<option value="${category}">${category}</option>`).join("");
+      }
+
+      function uid() {
+        return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function cloneGenerated() {
+        return {
+          floor: generated.floor || null,
+          renderDraft: generated.renderDraft || null,
+          render: generated.render || null,
+          ppt: generated.ppt || null,
+        };
+      }
+
+      function cloneMessages() {
+        return {
+          floor: messages.floor,
+          render: messages.render,
+          ppt: messages.ppt,
+        };
+      }
+
+      function cloneFilesMeta() {
+        return {
+          floorName: files.floor?.name || "",
+          customNames: files.custom.map((file) => file.name),
+        };
+      }
+
+      function saveProjectState() {
+        localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(savedSpaces));
+      }
+
+      function saveStageState() {
+        localStorage.setItem(STAGE_STORAGE_KEY, JSON.stringify(stageState));
+      }
+
+      function ensureStageDefaults() {
+        for (const key of ["floor", "render", "ppt"]) {
+          if (!stageState[key]) stageState[key] = { prompt: "", notes: "", confirmed: false, logs: [] };
+          stageState[key].prompt ||= "";
+          stageState[key].notes ||= "";
+          stageState[key].logs ||= [];
+          stageState[key].confirmed = Boolean(stageState[key].confirmed);
+        }
+      }
+
+      function resetGeneratedState() {
+        generated.floor = null;
+        generated.renderDraft = null;
+        generated.render = null;
+        generated.ppt = null;
+        staleState.floor = false;
+        staleState.render = false;
+        staleState.ppt = false;
+        messages.floor = "等待生成彩平图。";
+        messages.render = "等待生成空间效果图。";
+        messages.ppt = "等待生成 PPT 详情页。";
+        stageState.floor.confirmed = false;
+        stageState.render.confirmed = false;
+        stageState.ppt.confirmed = false;
+        saveStageState();
+      }
+
+      function applySpaceEntry(entry) {
+        activeSpaceId = entry.id;
+        $("customer").value = entry.customer;
+        $("roomType").value = entry.roomType;
+        $("style").value = entry.style;
+        $("spacePlan").value = entry.spacePlan;
+        products.forEach((product) => {
+          const match = (entry.products || []).find((item) => item.id === product.id);
+          quantities.set(product.id, Number(match?.qty || 0));
+        });
+        generated.floor = entry.generated?.floor || null;
+        generated.renderDraft = entry.generated?.renderDraft || null;
+        generated.render = entry.generated?.render || null;
+        generated.ppt = entry.generated?.ppt || null;
+        messages.floor = entry.messages?.floor || "等待生成彩平图。";
+        messages.render = entry.messages?.render || "等待生成空间效果图。";
+        messages.ppt = entry.messages?.ppt || "等待生成 PPT 详情页。";
+        files.floor = null;
+        files.custom = [];
+        $("floorPreview").removeAttribute("src");
+        $("customPreview").removeAttribute("src");
+        $("floorUpload").classList.remove("has-image");
+        $("customUpload").classList.remove("has-image");
+        activePreset = "";
+        syncPresetButtons();
+        renderLibrary();
+        render();
+      }
+
+      function loadStageState() {
+        try {
+          const raw = localStorage.getItem(STAGE_STORAGE_KEY);
+          if (raw) stageState = JSON.parse(raw);
+        } catch {}
+        ensureStageDefaults();
+      }
+
+      function addStageLog(stage, text) {
+        ensureStageDefaults();
+        stageState[stage].logs.unshift({ id: uid(), text, at: new Date().toLocaleString("zh-CN") });
+        stageState[stage].logs = stageState[stage].logs.slice(0, 6);
+        saveStageState();
+      }
+
+      function markGeneratedStale(reason, scope = { floor: true, render: true, ppt: true }) {
+        if (scope.floor && generated.floor) {
+          staleState.floor = true;
+          stageState.floor.confirmed = false;
+          messages.floor = `彩平图已过期，需要重新生成（${reason}）。`;
+        }
+        if (scope.render && (generated.render || generated.renderDraft)) {
+          staleState.render = true;
+          stageState.render.confirmed = false;
+          messages.render = `空间效果图已过期，需要重新生成（${reason}）。`;
+        }
+        if (scope.ppt && generated.ppt) {
+          staleState.ppt = true;
+          stageState.ppt.confirmed = false;
+          messages.ppt = `PPT已过期，需要重新生成（${reason}）。`;
+        }
+        saveStageState();
+      }
+
+      function syncStagePrompts(s) {
+        if (!stageState.floor.prompt) stageState.floor.prompt = floorPlanPrompt(s);
+        if (!stageState.render.prompt) stageState.render.prompt = renderPrompt(s);
+        if (!stageState.ppt.prompt) stageState.ppt.prompt = `导出 16:9 PPT，总结 ${s.roomType} 空间方案，沿用已确认的彩平图、效果图、销售文案和家具清单，不再改动空间内容。`;
+      }
+
+      function stageWorkspaceHtml(stage, title, promptValue, notesValue, logs, confirmed, hint) {
+        return `
+          <aside class="stage-side">
+            <div class="stage-card">
+              <div class="eyebrow">${title}</div>
+              <h4>步骤控制</h4>
+              <p>${hint}</p>
+              <div class="stage-controls">
+                <span class="stage-pill">${confirmed ? "已确认" : "待确认"}</span>
+                <button class="mini-btn" type="button" data-confirm-stage="${stage}">${confirmed ? "取消确认" : "确认此步骤"}</button>
+              </div>
+            </div>
+            <div class="stage-card">
+              <h4>提示词补充</h4>
+              <textarea class="stage-textarea" id="${stage}PromptEditor">${escapeHtml(promptValue)}</textarea>
+            </div>
+            <div class="stage-card">
+              <h4>补充素材</h4>
+              <label class="stage-upload">
+                <input type="file" id="${stage}AssetInput" accept="image/*" multiple />
+                上传 ${stage === "floor" ? "布局参考图" : stage === "render" ? "材质/镜头参考图" : "汇报补充图"}<br />支持多张图片
+              </label>
+              <div class="stage-file-list" id="${stage}AssetList">
+                ${stageAssets[stage].length ? stageAssets[stage].map((file, index) => `
+                  <div class="stage-file-item">
+                    <img class="stage-file-thumb" src="${escapeHtml(file.preview)}" alt="${escapeHtml(file.name)}" />
+                    <span class="stage-file-name">${escapeHtml(file.name)}</span>
+                    <button class="mini-btn" type="button" data-remove-stage-asset="${stage}" data-remove-index="${index}">移除</button>
+                  </div>
+                `).join("") : `<div class="stage-file-empty">当前步骤还没有补充素材。</div>`}
+              </div>
+            </div>
+            <div class="stage-card">
+              <h4>补充素材与备注</h4>
+              <textarea class="stage-textarea" id="${stage}NotesEditor" placeholder="在这里记录你想补充的素材、镜头、材质、校对要求">${escapeHtml(notesValue)}</textarea>
+            </div>
+            <div class="stage-card">
+              <h4>生成记录 / 对话窗口</h4>
+              <div class="stage-log">
+                ${(logs.length ? logs : [{ text: "当前步骤还没有生成记录。", at: "" }]).map((item) => `
+                  <div class="stage-log-item">${escapeHtml(item.text)}${item.at ? `<br />${escapeHtml(item.at)}` : ""}</div>
+                `).join("")}
+              </div>
+            </div>
+          </aside>
+        `;
+      }
+
+      function saveCurrentSpace(options = {}) {
+        const s = state();
+        const entry = {
+          id: activeSpaceId || uid(),
+          customer: s.customer,
+          roomType: s.roomType,
+          style: s.style,
+          spacePlan: s.spacePlan,
+          products: s.products.map((product) => ({
+            id: product.id,
+            name: product.name,
+            qty: product.qty,
+            type: product.type,
+          })),
+          generated: cloneGenerated(),
+          messages: cloneMessages(),
+          files: cloneFilesMeta(),
+          stageAssets: {
+            floor: stageAssets.floor.map((file) => file.name),
+            render: stageAssets.render.map((file) => file.name),
+            ppt: stageAssets.ppt.map((file) => file.name),
+          },
+          updatedAt: new Date().toISOString(),
+        };
+        const existingIndex = savedSpaces.findIndex((item) => item.id === entry.id);
+        if (existingIndex >= 0) {
+          savedSpaces[existingIndex] = entry;
+        } else {
+          savedSpaces.unshift(entry);
+        }
+        activeSpaceId = entry.id;
+        saveProjectState();
+        renderProjectList();
+        renderOverview();
+        if (!options.silent) {
+          messages.ppt = generated.ppt ? "当前空间已保存到项目清单，可继续做下一个空间。" : messages.ppt;
+          render();
+        }
+      }
+
+      function removeSavedSpace(spaceId) {
+        savedSpaces = savedSpaces.filter((item) => item.id !== spaceId);
+        if (activeSpaceId === spaceId) activeSpaceId = "";
+        saveProjectState();
+        renderProjectList();
+        renderOverview();
+      }
+
+      function renderProjectList() {
+        if (!savedSpaces.length) {
+          $("projectList").innerHTML = `<div class="project-empty">每完成一个空间后会保存在这里，刷新页面也能继续查看，后续可统一整理合并。</div>`;
+          return;
+        }
+        $("projectList").innerHTML = savedSpaces.map((item) => `
+          <article class="project-item ${item.id === activeSpaceId ? "is-active" : ""}" data-space-id="${item.id}">
+            <strong>${item.roomType}</strong>
+            <span>${item.customer}<br />${item.products.length}类家具 · ${item.style}</span>
+            <div class="project-actions">
+              <button class="mini-btn" type="button" data-load-space="${item.id}">查看</button>
+              <button class="mini-btn" type="button" data-remove-space="${item.id}">删除</button>
+            </div>
+          </article>
+        `).join("");
+        document.querySelectorAll("[data-load-space]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const entry = savedSpaces.find((item) => item.id === button.dataset.loadSpace);
+            if (entry) applySpaceEntry(entry);
+          });
+        });
+        document.querySelectorAll("[data-remove-space]").forEach((button) => {
+          button.addEventListener("click", () => removeSavedSpace(button.dataset.removeSpace));
+        });
+        renderOverview();
+      }
+
+      function loadSavedProjectState() {
+        try {
+          const raw = localStorage.getItem(PROJECT_STORAGE_KEY);
+          savedSpaces = raw ? JSON.parse(raw) : [];
+        } catch {
+          savedSpaces = [];
+        }
+      }
+
+      function bindStageAssetInputs() {
+        for (const stage of ["floor", "render", "ppt"]) {
+          const input = $(`${stage}AssetInput`);
+          if (input) {
+            input.onchange = (event) => {
+              stageAssets[stage] = [...event.target.files].map((file) => ({
+                file,
+                name: file.name,
+                preview: URL.createObjectURL(file),
+              }));
+              markGeneratedStale("步骤补充素材已更新");
+              addStageLog(stage, `已补充 ${stageAssets[stage].length} 张素材图。`);
+              render();
+            };
+          }
+        }
+        document.querySelectorAll("[data-remove-stage-asset]").forEach((button) => {
+          button.onclick = () => {
+            const stage = button.dataset.removeStageAsset;
+            const index = Number(button.dataset.removeIndex);
+            const removed = stageAssets[stage][index];
+            if (removed?.preview) URL.revokeObjectURL(removed.preview);
+            stageAssets[stage] = stageAssets[stage].filter((_, assetIndex) => assetIndex !== index);
+            markGeneratedStale("步骤补充素材已更新");
+            render();
+          };
+        });
+      }
+
+      function renderOverview() {
+        const total = savedSpaces.length;
+        const floorDone = savedSpaces.filter((item) => item.generated?.floor).length;
+        const renderDone = savedSpaces.filter((item) => item.generated?.render).length;
+        const pptDone = savedSpaces.filter((item) => item.generated?.ppt).length;
+        $("overviewGrid").innerHTML = [
+          { value: total, label: "已保存空间" },
+          { value: floorDone, label: "已完成彩平图" },
+          { value: renderDone, label: "已完成效果图" },
+          { value: pptDone, label: "已完成PPT" },
+        ].map((item) => `
+          <div class="overview-cell">
+            <strong>${item.value}</strong>
+            <span>${item.label}</span>
+          </div>
+        `).join("");
+        $("overviewSpaces").innerHTML = savedSpaces.length
+          ? savedSpaces.map((item) => `
+              <article class="overview-space">
+                <strong>${item.roomType}</strong>
+                <span>${item.customer}<br />${item.products.length}类家具 · ${item.style}<br />彩平图 ${item.generated?.floor ? "已完成" : "未完成"} · 效果图 ${item.generated?.render ? "已完成" : "未完成"} · PPT ${item.generated?.ppt ? "已完成" : "未完成"}</span>
+              </article>
+            `).join("")
+          : `<article class="overview-space"><span>还没有保存空间，完成一个空间后这里会形成项目总览。</span></article>`;
+      }
+
+      function syncPresetButtons() {
+        document.querySelectorAll(".preset-btn").forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.preset === activePreset);
+        });
+      }
+
+      function markManualMode() {
+        activePreset = "";
+        syncPresetButtons();
+      }
+
+      function applyPreset(presetName) {
+        const preset = presetConfigs[presetName];
+        if (!preset) return;
+        markGeneratedStale("已切换空间预设");
+
+        activePreset = presetName;
+        $("customer").value = preset.customer;
+        $("roomType").value = preset.roomType;
+        $("style").value = preset.style;
+        $("spacePlan").value = preset.spacePlan;
+
+        products.forEach((product) => {
+          quantities.set(product.id, Number(preset.quantities[product.name] || 0));
+        });
+
+        activeCategory = "全部";
+        searchTerm = "";
+        $("categoryFilter").value = activeCategory;
+        $("productSearch").value = searchTerm;
+        syncPresetButtons();
+        renderLibrary();
+        render();
+      }
+
+      function filteredProducts() {
+        const term = searchTerm.trim().toLowerCase();
+        return products.filter((product) => {
+          const matchesCategory = activeCategory === "全部" || product.type === activeCategory;
+          const haystack = `${product.name} ${product.type} ${product.spec} ${product.color} ${product.note}`.toLowerCase();
+          return matchesCategory && (!term || haystack.includes(term));
+        });
+      }
+
+      function renderLibrary() {
+        const list = filteredProducts();
+        $("libraryCount").textContent = `产品库 ${products.length} 件，当前显示 ${list.length} 件`;
+        if (!list.length) {
+          $("productLibrary").innerHTML = `<div class="empty-state">没有匹配的产品<br />可以换一个分类或关键词</div>`;
+          return;
+        }
+
+        $("productLibrary").innerHTML = list.map((product) => `
+          <div class="product-card" data-id="${product.id}">
+            <span class="select-badge">已选</span>
+            <img src="${product.img}" alt="${product.name}" />
+            <div>
+              <strong>${product.name}</strong>
+              <small>${product.type}｜${product.spec}<br />${product.note}</small>
+            </div>
+            <div class="qty">
+              <button type="button" data-step="-1" data-id="${product.id}">−</button>
+              <input id="qty-${product.id}" type="number" min="0" max="99" value="${quantities.get(product.id) || 0}" />
+              <button type="button" data-step="1" data-id="${product.id}">+</button>
+            </div>
+          </div>
+        `).join("");
+
+        $("productLibrary").querySelectorAll(".qty button").forEach((button) => {
+          button.addEventListener("click", () => {
+            const input = $(`qty-${button.dataset.id}`);
+            input.value = Math.max(0, Number(input.value || 0) + Number(button.dataset.step));
+            quantities.set(button.dataset.id, Number(input.value || 0));
+            markManualMode();
+            markGeneratedStale("产品清单已调整");
+            syncSelectedCards();
+            render();
+          });
+        });
+
+        $("productLibrary").querySelectorAll(".qty input").forEach((input) => input.addEventListener("input", () => {
+          quantities.set(input.id.replace("qty-", ""), Math.max(0, Number(input.value || 0)));
+          markManualMode();
+          markGeneratedStale("产品清单已调整");
+          syncSelectedCards();
+          render();
+        }));
+
+        $("productLibrary").querySelectorAll(".product-card").forEach((card) => {
+          card.addEventListener("click", (event) => {
+            if (event.target.closest(".qty")) return;
+            const input = $(`qty-${card.dataset.id}`);
+            input.value = Number(input.value || 0) > 0 ? 0 : 1;
+            quantities.set(card.dataset.id, Number(input.value || 0));
+            markManualMode();
+            markGeneratedStale("产品清单已调整");
+            syncSelectedCards();
+            render();
+          });
+        });
+
+        syncSelectedCards();
+      }
+
+      function syncSelectedCards() {
+        document.querySelectorAll(".product-card").forEach((card) => {
+          const qty = Number(quantities.get(card.dataset.id) || 0);
+          card.classList.toggle("is-selected", qty > 0);
+        });
+      }
+
+      function selectedProducts() {
+        return products
+          .map((product) => ({ ...product, qty: Math.max(0, Number(quantities.get(product.id) || 0)) }))
+          .filter((product) => product.qty > 0);
+      }
+
+      function renderSelectedList(productsList) {
+        const totalQty = productsList.reduce((sum, product) => sum + product.qty, 0);
+        $("selectedCount").textContent = `${productsList.length} 类 / ${totalQty} 件`;
+
+        if (!productsList.length) {
+          $("selectedList").innerHTML = `<div class="empty-state">还没有选择产品<br />点击上方产品图片即可加入清单</div>`;
+          return;
+        }
+
+        $("selectedList").innerHTML = productsList.map((product) => `
+          <div class="selected-item" data-id="${product.id}">
+            <img src="${product.img}" alt="${product.name}" />
+            <div>
+              <strong>${product.name}</strong>
+              <small>${product.type}｜${product.spec}</small>
+            </div>
+            <div class="qty selected-qty">
+              <button type="button" data-step="-1" data-id="${product.id}">−</button>
+              <input type="number" min="0" max="99" value="${product.qty}" data-id="${product.id}" />
+              <button type="button" data-step="1" data-id="${product.id}">+</button>
+            </div>
+            <button class="remove-btn" type="button" data-id="${product.id}" title="移除">×</button>
+          </div>
+        `).join("");
+
+        document.querySelectorAll(".selected-qty button").forEach((button) => {
+          button.addEventListener("click", () => {
+            const next = Math.max(0, Number(quantities.get(button.dataset.id) || 0) + Number(button.dataset.step));
+            quantities.set(button.dataset.id, next);
+            markManualMode();
+            markGeneratedStale("产品清单已调整");
+            renderLibrary();
+            render();
+          });
+        });
+
+        document.querySelectorAll(".selected-qty input").forEach((input) => {
+          input.addEventListener("input", () => {
+            quantities.set(input.dataset.id, Math.max(0, Number(input.value || 0)));
+            markManualMode();
+            markGeneratedStale("产品清单已调整");
+            renderLibrary();
+            render();
+          });
+        });
+
+        document.querySelectorAll(".remove-btn").forEach((button) => {
+          button.addEventListener("click", () => {
+            quantities.set(button.dataset.id, 0);
+            markManualMode();
+            markGeneratedStale("产品清单已调整");
+            renderLibrary();
+            render();
+          });
+        });
+      }
+
+      function state() {
+        return {
+          customer: $("customer").value.trim() || "客户空间",
+          roomType: $("roomType").value,
+          style: $("style").value,
+          spacePlan: $("spacePlan").value.trim(),
+          products: selectedProducts(),
+          floorName: files.floor?.name || "未上传",
+          customNames: files.custom.map((file) => file.name),
+        };
+      }
+
+      function productSummary(productsList) {
+        if (!productsList.length) return "未选择家具";
+        return productsList.map((product) => `${product.name} x${product.qty}`).join("、");
+      }
+
+      function productConstraintList(productsList) {
+        if (!productsList.length) return "未选择家具";
+        return productsList.map((product, index) => `${index + 1}. ${product.name}：数量 ${product.qty}，分类 ${product.type}，颜色 ${product.color}，规格 ${product.spec}。`).join("\n");
+      }
+
+      function layoutDraftPrompt(s) {
+        return `先生成一张用于锁定布局关系的办公空间布局草图，再作为最终效果图参考。
+
+空间类型：${s.roomType}
+客户名称：${s.customer}
+空间方案：${s.spacePlan}
+家具清单：
+${productConstraintList(s.products)}
+
+布局硬约束：
+1. 必须优先参考已生成彩平图和原始平面图，不得改变房间外轮廓、边界转折、门洞位置和主要通道。
+2. 必须严格按家具数量摆放，不得缺件，不得合并，不得擅自增加。
+3. 家具只需要表达准确位置、朝向、占地尺寸和组合关系，不追求真实材质。
+4. 输出应更像 layout draft / blocked interior / schematic spatial render，方便下一阶段继续细化。
+
+画面要求：16:9 横版，真实空间视角但以布局核对为核心，低细节材质，清晰家具轮廓，清楚展示班台、柜体、沙发、茶几、会议桌、工位、椅子的相对位置。
+
+避免：漏家具、错数量、错朝向、错误尺度、偏离彩平图布局、擅自改房间结构、过强装饰、镜头夸张。`;
+      }
+
+      function renderPrompt(s) {
+        const furniture = s.products.map((product) => `${product.name} ${product.qty}件，${product.color}，${product.spec}，${product.note}`).join("；");
+        const whiteBackgroundRefs = s.products.length
+          ? `必须把已选家具清单中的全部白底单品图都作为产品参考，逐一还原每件家具的轮廓、比例、桌腿/支撑结构、柜体位置、椅背扶手、沙发体块、茶几尺度、木纹方向、金属颜色与材质关系。`
+          : "优先使用产品库家具参考图。";
+        const references = [
+          files.floor ? "参考已上传房间平面图，保持门窗、墙体、动线和主要尺寸关系" : "根据常规办公室平面关系进行合理布局",
+          generated.floor ? "必须结合已生成的彩平图做空间布局，尽可能还原房间外轮廓、开门位置、通道宽度、家具摆位、围合关系和视觉尺度" : "如果暂无彩平图，则依据原始平面图建立准确布局",
+          s.customNames.length ? `参考客户上传白底单图：${s.customNames.join("、")}` : "未额外上传客户白底图",
+          whiteBackgroundRefs,
+        ].join("；");
+
+        return `调用办公家具效果图设计 skill，生成一张高还原度的真实商业办公空间效果图。
+
+空间类型：${s.roomType}
+客户名称：${s.customer}
+整体风格：${s.style}
+家具清单：${furniture || "曲江长支撑班台、配套文件柜"}
+空间方案：${s.spacePlan}
+参考要求：${references}
+
+画面要求：真实建筑室内渲染，产品级布光，真实材质，清晰木纹，精密金属边缘，soft shadows，balanced contrast，photorealistic office furniture render。空间必须优先服务于产品展示和方案落地，不做海报拼贴，不做文案排版，不做 brochure 版式。
+
+清单硬约束：
+${productConstraintList(s.products)}
+
+数量与结构校对要求：最终画面必须逐项满足上面的家具数量，不得少画、并件、错件。每件家具的结构、颜色和相互组合必须与白底参考图一致。若彩平图中某个家具在左侧/右侧/靠墙/居中，则效果图中对应关系也必须保持一致。
+
+布局要求：尽可能依据彩平图和平面图还原房间尺度与形状，保持墙体长度比例、边界转折、门洞位置、主要通道宽度、家具前后关系和会客/办公分区。不要为了美观随意改房间形状或放大家具，不要把长桌变短，也不要把边柜、副柜、沙发和茶几改成别的结构。
+
+中间参考要求：如果提供了布局草图或 blocked layout render，必须优先继承其中的家具落位、朝向和距离关系，再做材质与空间细化。
+
+产品还原重点：必须严格还原参考图中的办公家具产品，包括整体轮廓、桌面比例、桌腿形态、支撑结构、副柜/边柜位置、抽屉与柜门比例、屏风高度、椅背曲线、扶手和脚轮结构、沙发扶手厚度、柜体开合方式、木纹方向、金属颜色、织物纹理、皮革光泽、走线盒位置和透视关系。不得改变产品造型、颜色、材质、比例或结构，不得增加无关部件。
+
+镜头建议：16:9 横版，室内人视角广角但不过分夸张，优先展示完整空间轮廓与主要家具组合关系。
+
+避免：卡通感、夸张灯光、杂乱摆件、过度奢华、家具变形、文字水印、错误透视、产品颜色偏差、无关装饰、悬浮家具、错误尺度、擅自改变墙体/门窗关系。`;
+      }
+
+      function promptHtml(s) {
+        return `
+          <div class="sheet-section">
+            <div class="eyebrow">Render Prompt</div>
+            <h3>房间效果图生成提示词</h3>
+            <p>这段提示词可直接交给图像模型或后端 Agent，配合上传的平面图和家具白底单图生成房间效果图。</p>
+          </div>
+          <div class="sheet-section">
+            <div class="prompt-box">${renderPrompt(s)}</div>
+          </div>
+        `;
+      }
+
+      function floorPlanPrompt(s) {
+        return `用途：调用 office-plan-color-render，将提交的办公室房间平面图转换为 16:9 灰调 3D 彩平图。
+
+主体：Create a top-down orthographic 3D architectural color plan from the provided office furniture layout / room floor plan. Treat the uploaded room plan as the geometry source. Preserve the exact room boundaries, wall thicknesses, door openings, window positions, furniture positions, circulation paths, and adjacency relationships as closely as possible.
+
+空间类型：${s.roomType}
+客户名称：${s.customer}
+家具清单：${productSummary(s.products)}
+空间方案：${s.spacePlan}
+
+风格方向：soft-gray-3d。Muted gray architectural presentation plan, raised extruded off-white walls with subtle bevels, matte floor materials, soft ambient occlusion, long clean directional shadows, thin CAD linework, door swing arcs, simplified top-view office furniture, premium editorial board composition。
+
+家具表达要求：家具禁止做写实材质渲染，禁止表现木纹、皮革、金属高光、真实阴影细节。家具只允许使用 top-view simplified blocks、wireframe outlines、flat filled shapes、light diagrammatic volume，可做轻微体块抬升，但整体必须保持图纸语言与示意表达，不得变成真实室内家具效果图。
+
+画面要求：16:9 横版，perfectly vertical top-down orthographic camera，居中构图，留白充分，图纸感强，墙体和家具在缩略图下也要清晰可读。可使用小号英文/编号标签标注功能区，但文字必须少，避免大段中文乱码。
+
+负面提示：不要生成透视室内效果图，不要人，不要外立面，不要屋顶，不要随机增加房间，不要改变原始墙体/门窗/通道关系，不要鲜艳颜色，不要过度装饰，不要水印，不要 logo，不要大段文字，不要写实家具，不要真实木纹材质，不要软装摆拍感。`;
+      }
+
+      function floorHtml(s) {
+        const preview = generated.floor || roomVisuals[s.roomType] || DEFAULT_VISUAL;
+        const download = generated.floor
+          ? `<button class="download-btn" id="downloadFloor" type="button">下载彩平图</button>`
+          : "";
+        return `
+          <div class="stage-grid">
+            <div class="stage-main">
+              <div class="sheet-section">
+                <div class="download-row">
+                  <div>
+                    <div class="eyebrow">Color Floor Plan · 16:9</div>
+                    <h3>调用 office-plan-color-render 生成彩平图</h3>
+                    <p>点击后以上传的房间平面图为几何来源，输出灰调、俯视、微立体的 16:9 办公家具彩平图。</p>
+                  </div>
+                  <div class="download-actions">
+                    <button class="download-btn" id="generateFloor" type="button">生成彩平图</button>
+                    ${download}
+                  </div>
+                </div>
+                <div class="result-message">${messages.floor}</div>
+              </div>
+              <div class="sheet-section">
+                <div class="deliverable-frame">
+                  <img src="${preview}" alt="彩平图预览" />
+                  <div class="deliverable-overlay">
+                    <h3>${s.roomType}彩平图预览</h3>
+                    <p>16:9 · 基于平面图、家具清单和空间方案生成</p>
+                  </div>
+                </div>
+              </div>
+              <div class="sheet-section">
+                <div class="prompt-box">${floorPlanPrompt(s)}</div>
+              </div>
+            </div>
+            ${stageWorkspaceHtml("floor", "步骤一 · 彩平图确认", stageState.floor.prompt, stageState.floor.notes, stageState.floor.logs, stageState.floor.confirmed, "先锁定房间形状、家具数量和布局关系，确认无误后再进入效果图。")}
+          </div>
+        `;
+      }
+
+      function spaceRenderHtml(s) {
+        const preview = generated.render || roomVisuals[s.roomType] || DEFAULT_VISUAL;
+        const download = generated.render
+          ? `<button class="download-btn" id="downloadRender" type="button">下载效果图</button>`
+          : "";
+        return `
+          <div class="stage-grid">
+            <div class="stage-main">
+              <div class="sheet-section">
+                <div class="download-row">
+                  <div>
+                    <div class="eyebrow">Interior Render · 16:9</div>
+                    <h3>根据产品单图结合户型生成空间效果图</h3>
+                    <p>点击后调用本地生图服务：先锁布局，再输出 16:9 办公空间效果图。</p>
+                  </div>
+                  <div class="download-actions">
+                    <button class="download-btn" id="generateRender" type="button">生成效果图</button>
+                    ${download}
+                  </div>
+                </div>
+                <div class="result-message">${messages.render}</div>
+              </div>
+              <div class="sheet-section">
+                <div class="deliverable-frame">
+                  <img src="${preview}" alt="空间效果图预览" />
+                  <div class="deliverable-overlay">
+                    <h3>${s.roomType}空间效果图</h3>
+                    <p>16:9 · ${productSummary(s.products)}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="sheet-section">
+                <div class="prompt-box">${renderPrompt(s)}</div>
+              </div>
+            </div>
+            ${stageWorkspaceHtml("render", "步骤二 · 效果图确认", stageState.render.prompt, stageState.render.notes, stageState.render.logs, stageState.render.confirmed, "在彩平图确认后补充材质、镜头和重点校对项，再生成效果图。")}
+          </div>
+        `;
+      }
+
+      function boardHtml(s) {
+        const selected = s.products.slice(0, 3);
+        const imageA = selected[0]?.img || roomVisuals[s.roomType] || DEFAULT_VISUAL;
+        const imageB = selected[1]?.img || selected[0]?.img || roomVisuals[s.roomType] || DEFAULT_VISUAL;
+        return `
+          <div class="sheet-section">
+            <div class="download-row">
+              <div>
+                <div class="eyebrow">Proposal Board · 16:9</div>
+                <h3>方案说明看板</h3>
+                <p>把空间策略、家具清单和销售亮点整理成客户汇报用 16:9 看板。</p>
+              </div>
+              <span class="section-badge">已随配置更新</span>
+            </div>
+          </div>
+          <div class="sheet-section">
+            <div class="board-16x9">
+              <div class="board-main">
+                <div>
+                  <div class="eyebrow">Office Furniture Proposal</div>
+                  <h3>${s.customer}<br />${s.roomType}方案</h3>
+                  <p>风格：${s.style}</p>
+                  <p>${s.spacePlan}</p>
+                </div>
+                <ul>
+                  <li>家具配置：${productSummary(s.products)}</li>
+                  <li>输出目标：彩平图、空间效果图、报价单、PPT详情页</li>
+                  <li>销售用途：客户确认、方案汇报、报价沟通</li>
+                </ul>
+              </div>
+              <div class="board-side">
+                <img src="${imageA}" alt="方案主图" />
+                <img src="${imageB}" alt="产品参考图" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function proposalHtml(s) {
+        return `
+          <div class="sheet-section">
+            <div class="eyebrow">Proposal</div>
+            <h3>${s.customer}｜${s.roomType}空间方案</h3>
+            <p>本方案以${s.style}为视觉方向，结合客户提交的房间平面图和家具单品参考，优先保证动线清晰、家具比例准确、桌面收纳有序，并让方案结果适合销售直接转发客户确认。</p>
+          </div>
+          <div class="sheet-section">
+            <div class="eyebrow">Furniture Plan</div>
+            <h3>家具配置</h3>
+            <ul>${s.products.map((product) => `<li>${product.name} x${product.qty}：${product.note}</li>`).join("") || "<li>请先从左侧产品库选择家具并填写数量。</li>"}</ul>
+          </div>
+          <div class="sheet-section">
+            <div class="eyebrow">Space Strategy</div>
+            <p>${s.spacePlan}</p>
+          </div>
+        `;
+      }
+
+      function salesCopyLines(s) {
+        return [
+          `本方案为${s.customer}的${s.roomType}定制，围绕${productSummary(s.products)}进行空间布置。`,
+          `整体风格以${s.style}为方向，强调动线清晰、家具比例准确、收纳有序。`,
+          s.spacePlan || "空间方案可继续补充客户动线、收纳、接待与办公效率要求。",
+        ];
+      }
+
+      function copyHtml(s) {
+        const text = `【${s.roomType}办公家具方案】\n\n${salesCopyLines(s).join("\n\n")}\n\n方案亮点：\n1. 根据房间平面图进行家具布局，动线更清晰。\n2. 使用真实家具单品作为参考，效果图更贴近后续交付。\n3. 胡桃木、哑光黑与微水泥空间组合，呈现专业、稳重的商务氛围。\n4. 方案说明、效果图提示词和 PPT 详情页可直接用于客户沟通。\n\n适合正在做${s.roomType}项目的客户先看效果、再确认配置。`;
+        return `
+          <div class="sheet-section">
+            <div class="eyebrow">Sales Copy</div>
+            <h3>销售文案</h3>
+            <div class="copy-block">${text}</div>
+          </div>
+          <div class="sheet-section">
+            <div class="eyebrow">Poster Titles</div>
+            <ul>
+              <li>${s.roomType}｜从平面图到真实空间效果</li>
+              <li>办公家具组合方案，让客户先看到落地效果</li>
+              <li>${s.style}办公空间，专业、清爽、有秩序</li>
+            </ul>
+          </div>
+        `;
+      }
+
+      function quoteRows(s) {
+        return s.products.map((product, index) => ({
+          index: index + 1,
+          name: product.name,
+          type: product.type,
+          spec: product.spec || "待补充尺寸",
+          color: product.color || "按产品图",
+          qty: product.qty,
+          unit: product.unit || "件",
+          price: product.price || "",
+          subtotal: product.price ? product.price * product.qty : "",
+          note: product.note || "",
+        }));
+      }
+
+      function money(value) {
+        if (value === "" || value == null) return "";
+        return Number(value).toLocaleString("zh-CN");
+      }
+
+      function quoteHtml(s) {
+        const rows = quoteRows(s);
+        const total = rows.reduce((sum, row) => sum + (Number(row.subtotal) || 0), 0);
+        return `
+          <div class="sheet-section">
+            <div class="download-row">
+              <div>
+                <div class="eyebrow">Excel Quotation</div>
+                <h3>可下载 Excel 报价清单</h3>
+                <p>根据左侧已选产品和数量自动生成。单价可后续在产品库数据中补充。</p>
+              </div>
+              <button class="download-btn" id="downloadQuote" type="button">下载 Excel</button>
+            </div>
+          </div>
+          <div class="sheet-section">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>产品名称</th>
+                  <th>分类</th>
+                  <th>规格</th>
+                  <th>颜色</th>
+                  <th>数量</th>
+                  <th>单价</th>
+                  <th>小计</th>
+                  <th>备注</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((row) => `
+                  <tr>
+                    <td>${row.index}</td>
+                    <td>${row.name}</td>
+                    <td>${row.type}</td>
+                    <td>${row.spec}</td>
+                    <td>${row.color}</td>
+                    <td>${row.qty}</td>
+                    <td>${money(row.price)}</td>
+                    <td>${money(row.subtotal)}</td>
+                    <td>${row.note}</td>
+                  </tr>
+                `).join("") || `<tr><td colspan="9">请先从左侧产品库选择家具。</td></tr>`}
+              </tbody>
+            </table>
+            <div class="quote-note">报价合计：${total ? money(total) : "待补充单价后自动计算"}。当前 Demo 生成 Excel 兼容格式，可用 Excel/WPS 打开。</div>
+          </div>
+        `;
+      }
+
+      function pptHtml(s) {
+        const preview = generated.render || roomVisuals[s.roomType] || DEFAULT_VISUAL;
+        const floor = generated.floor || roomVisuals[s.roomType] || DEFAULT_VISUAL;
+        const link = generated.ppt ? `<button class="download-btn" id="downloadPpt" type="button">下载PPT</button>` : "";
+        return `
+          <div class="stage-grid">
+            <div class="stage-main">
+              <div class="sheet-section">
+                <div class="download-row">
+                  <div>
+                    <div class="eyebrow">PowerPoint Export · 16:9</div>
+                    <h3>PPT 方案导出</h3>
+                    <p>使用已确认的彩平图、空间效果图、方案文案，并导出为可下载的 PPT 文件。</p>
+                  </div>
+                  <div class="download-actions">
+                    <button class="download-btn" id="generatePpt" type="button">生成PPT</button>
+                    ${link}
+                  </div>
+                </div>
+                <div class="result-message">${messages.ppt}</div>
+              </div>
+              <div class="sheet-section">
+                <div class="ppt-page">
+                  <img src="${preview}" alt="PPT效果图" />
+                  <div>
+                    <img src="${BRAND_LOGO}" alt="BEAR ONE 熊一" style="width: 86px; aspect-ratio: 1; object-fit: contain; margin-bottom: 18px;" />
+                    <div class="eyebrow">Office Furniture Plan</div>
+                    <h3>${s.roomType}空间方案</h3>
+                    <p>${s.customer}</p>
+                    <p>风格：${s.style}</p>
+                    <p>配置：${productSummary(s.products)}</p>
+                    <p>${s.spacePlan}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="sheet-section">
+                <div class="board-16x9">
+                  <div class="board-side">
+                    <img src="${floor}" alt="彩平图" />
+                    <img src="${preview}" alt="空间效果图" />
+                  </div>
+                  <div class="board-main">
+                    <div>
+                      <div class="eyebrow">Magazine PPT Inputs</div>
+                      <h3>详情页素材</h3>
+                      <p>彩平图、空间效果图、方案说明、产品清单与固定 logo 会一起写入生成文件。</p>
+                    </div>
+                    <ul>${salesCopyLines(s).map((line) => `<li>${line}</li>`).join("")}</ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${stageWorkspaceHtml("ppt", "步骤三 · PPT确认", stageState.ppt.prompt, stageState.ppt.notes, stageState.ppt.logs, stageState.ppt.confirmed, "确认前两步成果后再导出 PPT，这一步只整理汇报内容，不再改空间布局。")}
+          </div>
+        `;
+      }
+
+      function dataHtml(s) {
+        return `
+          <div class="sheet-section">
+            <div class="eyebrow">Submitted Data</div>
+            <h3>提交资料</h3>
+            <table class="data-table">
+              <tbody>
+                <tr><th>客户名称</th><td>${s.customer}</td></tr>
+                <tr><th>空间类型</th><td>${s.roomType}</td></tr>
+                <tr><th>房间平面图</th><td>${s.floorName}</td></tr>
+                <tr><th>白底单图</th><td>${s.customNames.join("、") || "未上传"}</td></tr>
+                <tr><th>家具数量</th><td>${productSummary(s.products)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderThumbs(s) {
+        const thumbs = s.products.slice(0, 4).map((product) => `<img src="${product.img}" alt="${product.name}" />`);
+        while (thumbs.length < 4) thumbs.push(`<div class="empty-thumb">选择家具<br />生成参考</div>`);
+        $("thumbStrip").innerHTML = thumbs.join("");
+      }
+
+      function renderStatusGrid(s) {
+        const totalQty = s.products.reduce((sum, product) => sum + product.qty, 0);
+        const cards = [
+          { value: `${s.products.length}类`, label: `${totalQty}件家具已进入方案` },
+          { value: files.floor ? "已上传" : "待上传", label: files.floor?.name || "平面图作为彩平图依据" },
+          { value: generated.render ? "已生成" : "待生成", label: generated.render ? "主预览已同步效果图" : "空间效果图可单独生成" },
+          { value: generated.ppt ? "已生成" : "待生成", label: generated.ppt ? "PPT 详情页可打开" : "报价清单可先下载" },
+        ];
+        $("statusGrid").innerHTML = cards.map((card) => `
+          <div class="status-card">
+            <strong>${escapeHtml(card.value)}</strong>
+            <span>${escapeHtml(card.label)}</span>
+          </div>
+        `).join("");
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeCell(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function downloadQuoteExcel(s) {
+        const rows = quoteRows(s);
+        const total = rows.reduce((sum, row) => sum + (Number(row.subtotal) || 0), 0);
+        const tableRows = rows.map((row) => `
+          <tr>
+            <td>${row.index}</td>
+            <td>${escapeCell(row.name)}</td>
+            <td>${escapeCell(row.type)}</td>
+            <td>${escapeCell(row.spec)}</td>
+            <td>${escapeCell(row.color)}</td>
+            <td>${row.qty}</td>
+            <td>${escapeCell(row.price)}</td>
+            <td>${escapeCell(row.subtotal)}</td>
+            <td>${escapeCell(row.note)}</td>
+          </tr>
+        `).join("");
+        const html = `
+          <html>
+            <head><meta charset="UTF-8" /></head>
+            <body>
+              <h2>${escapeCell(s.customer)} ${escapeCell(s.roomType)}报价清单</h2>
+              <table border="1">
+                <tr><th>序号</th><th>产品名称</th><th>分类</th><th>规格</th><th>颜色</th><th>数量</th><th>单价</th><th>小计</th><th>备注</th></tr>
+                ${tableRows || `<tr><td colspan="9">未选择产品</td></tr>`}
+                <tr><td colspan="7">合计</td><td>${total || ""}</td><td></td></tr>
+              </table>
+            </body>
+          </html>
+        `;
+        const blob = new Blob(["\ufeff", html], { type: "application/vnd.ms-excel;charset=utf-8" });
+        const link = document.createElement("a");
+        const safeName = `${s.customer}-${s.roomType}-报价清单`.replace(/[\\/:*?"<>|]/g, "-");
+        link.href = URL.createObjectURL(blob);
+        link.download = `${safeName}.xls`;
+        document.body.appendChild(link);
+        link.click();
+        URL.revokeObjectURL(link.href);
+        link.remove();
+      }
+
+      function generationPrompt(kind, s) {
+        ensureStageDefaults();
+        if (kind === "floor") return stageState.floor.prompt || floorPlanPrompt(s);
+        if (kind === "render-draft") return layoutDraftPrompt(s);
+        if (kind === "render") return stageState.render.prompt || renderPrompt(s);
+        return stageState.ppt.prompt || "";
+      }
+
+      function currentStageNotes(stage) {
+        ensureStageDefaults();
+        return stageState[stage].notes ? `\n\n补充备注：${stageState[stage].notes}` : "";
+      }
+
+      function syncStageEditors(s) {
+        syncStagePrompts(s);
+        for (const stage of ["floor", "render", "ppt"]) {
+          const promptEditor = $(`${stage}PromptEditor`);
+          if (promptEditor) {
+            promptEditor.value = stageState[stage].prompt;
+            promptEditor.oninput = () => {
+              stageState[stage].prompt = promptEditor.value;
+              saveStageState();
+            };
+          }
+          const notesEditor = $(`${stage}NotesEditor`);
+          if (notesEditor) {
+            notesEditor.value = stageState[stage].notes;
+            notesEditor.oninput = () => {
+              stageState[stage].notes = notesEditor.value;
+              saveStageState();
+            };
+          }
+        }
+        document.querySelectorAll("[data-confirm-stage]").forEach((button) => {
+          button.onclick = () => {
+            const stage = button.dataset.confirmStage;
+            stageState[stage].confirmed = !stageState[stage].confirmed;
+            addStageLog(stage, stageState[stage].confirmed ? "当前步骤已确认，可进入下一步。" : "当前步骤已取消确认。");
+            render();
+          };
+        });
+      }
+
+      async function withTimeout(promise, timeoutMs, label) {
+        let timer = null;
+        const timeout = new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`${label}超时，请检查本地服务状态。`)), timeoutMs);
+        });
+        try {
+          return await Promise.race([promise, timeout]);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function resolveApiBase() {
+        if (location.protocol !== "file:") return "";
+        if (resolvedApiBase) {
+          try {
+            const existing = await withTimeout(fetch(`${resolvedApiBase}/api/health`), 1200, "服务探测");
+            if (existing.ok) return resolvedApiBase;
+          } catch {}
+        }
+        for (const base of API_CANDIDATES) {
+          try {
+            const response = await withTimeout(fetch(`${base}/api/health`), 1800, "服务探测");
+            if (response.ok) {
+              resolvedApiBase = base;
+              return base;
+            }
+          } catch {}
+        }
+        throw new Error("未检测到可用本地服务，请先启动 demo server。");
+      }
+
+      async function downloadGenerated(url, fallbackName) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("下载失败");
+        const blob = await response.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = fallbackName;
+        document.body.appendChild(link);
+        link.click();
+        URL.revokeObjectURL(objectUrl);
+        link.remove();
+      }
+
+      function buildGenerationForm(kind, s) {
+        const form = new FormData();
+        form.append("kind", kind);
+        const prompt = generationPrompt(kind, s)
+          + (kind === "floor" ? currentStageNotes("floor") : kind === "render" || kind === "render-draft" ? currentStageNotes("render") : currentStageNotes("ppt"));
+        form.append("prompt", prompt);
+        form.append("products", JSON.stringify(s.products.map((product) => ({
+          id: product.id,
+          name: product.name,
+          type: product.type,
+          spec: product.spec,
+          color: product.color,
+          qty: product.qty,
+          note: product.note,
+          img: product.img,
+        }))));
+
+        if (files.floor) form.append("floorPlan", files.floor, files.floor.name);
+        if (generated.floor) form.append("generatedFloorUrl", generated.floor);
+        if (generated.renderDraft) form.append("generatedRenderDraftUrl", generated.renderDraft);
+        for (const file of files.custom) form.append("customFurniture", file, file.name);
+        const stageFiles = kind === "floor" ? stageAssets.floor : kind === "render" || kind === "render-draft" ? stageAssets.render : stageAssets.ppt;
+        for (const asset of stageFiles) form.append("stageReference", asset.file, asset.name);
+        return form;
+      }
+
+      async function generateMergedProjectPpt() {
+        if (!savedSpaces.length) {
+          addStageLog("ppt", "项目清单为空，无法合并导出。");
+          return;
+        }
+        try {
+          const base = await resolveApiBase();
+          const response = await fetch(`${base}/api/generate-project-ppt`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ spaces: savedSpaces }),
+          });
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "合并失败");
+          await downloadGenerated(`${base}/${result.url}`, "项目总汇报.pptx");
+        } catch (error) {
+          addStageLog("ppt", `项目合并导出失败：${error.message}`);
+          render();
+        }
+      }
+
+      async function generateImage(kind) {
+        const button = kind === "floor" ? $("generateFloor") : kind === "render" ? $("generateRender") : null;
+        const label = kind === "floor" ? "彩平图" : kind === "render-draft" ? "布局草图" : "空间效果图";
+        const s = state();
+
+        if (kind === "floor" && !files.floor) {
+          messages.floor = "请先上传房间平面图，再生成彩平图。";
+          render();
+          return false;
+        }
+
+        if ((kind === "render" || kind === "render-draft") && !s.products.length && !files.custom.length) {
+          messages[kind] = "请先选择产品或上传家具白底单图，再生成空间效果图。";
+          render();
+          return false;
+        }
+
+        if (kind !== "render-draft") messages[kind] = `正在生成${label}，请稍等...`;
+        if (kind === "render-draft") messages.render = "正在生成布局草图，用于锁定家具位置和数量...";
+        if (button) button.disabled = true;
+        render();
+
+        try {
+          const base = await resolveApiBase();
+          const response = await fetch(`${base}/api/generate-image`, {
+            method: "POST",
+            body: buildGenerationForm(kind, s),
+          });
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "生成失败");
+          if (kind === "render-draft") {
+            generated.renderDraft = `${base}/${result.url}`;
+            staleState.render = false;
+            messages.render = "布局草图已生成，正在基于草图继续生成最终效果图...";
+            addStageLog("render", "布局草图已生成，用于锁定家具位置、朝向和数量。");
+          } else {
+            generated[kind] = `${base}/${result.url}`;
+            if (kind === "floor") staleState.floor = false;
+            if (kind === "render") staleState.render = false;
+            messages[kind] = `${label}已生成，可在预览区查看，文件已保存到 outputs 文件夹。`;
+            addStageLog(kind === "floor" ? "floor" : "render", `${label}已生成，请确认结果后再进入下一步。`);
+          }
+          return true;
+        } catch (error) {
+          if (kind === "render-draft") {
+            messages.render = `布局草图生成失败：${error.message}。将退回单阶段效果图生成。`;
+            addStageLog("render", `布局草图生成失败：${error.message}`);
+          } else {
+            messages[kind] = `${label}生成失败：${error.message}。请确认本地服务已启动，并检查当前图像供应商对应的 API Key 与代理配置。`;
+            addStageLog(kind === "floor" ? "floor" : "render", `${label}生成失败：${error.message}`);
+          }
+          return false;
+        } finally {
+          render();
+        }
+      }
+
+      async function generateRenderFlow(options = {}) {
+        const requireConfirmed = options.requireConfirmed !== false;
+        if (requireConfirmed && !stageState.floor.confirmed) {
+          messages.render = "请先确认彩平图步骤，再进入效果图生成。";
+          addStageLog("render", "已拦截：需要先确认彩平图步骤。");
+          render();
+          return false;
+        }
+        const draftOk = await generateImage("render-draft");
+        if (!draftOk) {
+          generated.renderDraft = null;
+        }
+        return generateImage("render");
+      }
+
+      function pptPayload(s) {
+        return {
+          customer: s.customer,
+          roomType: s.roomType,
+          style: s.style,
+          spacePlan: s.spacePlan,
+          products: s.products.map((product) => ({
+            id: product.id,
+            name: product.name,
+            type: product.type,
+            spec: product.spec,
+            color: product.color,
+            qty: product.qty,
+            note: product.note,
+            img: product.img,
+          })),
+          floorUrl: generated.floor,
+          renderUrl: generated.render,
+          copy: salesCopyLines(s),
+        };
+      }
+
+      async function generatePptDetail(options = {}) {
+        const s = state();
+        const requireConfirmed = options.requireConfirmed !== false;
+        if (requireConfirmed && !stageState.render.confirmed) {
+          messages.ppt = "请先确认效果图步骤，再导出 PPT。";
+          addStageLog("ppt", "已拦截：需要先确认效果图步骤。");
+          render();
+          return false;
+        }
+        if (!generated.floor || !generated.render) {
+          messages.ppt = "请先生成彩平图和空间效果图，再生成 PPT 详情页。";
+          render();
+          return false;
+        }
+
+        messages.ppt = "正在生成杂志风 PPT 详情页，请稍等...";
+        const button = $("generatePpt");
+        if (button) button.disabled = true;
+        render();
+
+        try {
+          const base = await resolveApiBase();
+          const response = await fetch(`${base}/api/generate-ppt-detail`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(pptPayload(s)),
+          });
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "生成失败");
+          generated.ppt = `${base}/${result.url}`;
+          staleState.ppt = false;
+          messages.ppt = "PPT 已生成，可直接下载 .pptx 文件。";
+          addStageLog("ppt", "PPT 已生成，可下载并进入项目合并阶段。");
+          saveCurrentSpace({ silent: true });
+          return true;
+        } catch (error) {
+          messages.ppt = `PPT 详情页生成失败：${error.message}。请确认本地服务已启动。`;
+          addStageLog("ppt", `PPT 生成失败：${error.message}`);
+          return false;
+        } finally {
+          render();
+        }
+      }
+
+      async function updateProposalPreview() {
+        if (pipelineRunning) return;
+        pipelineRunning = true;
+        const button = $("generate");
+        button.disabled = true;
+        button.textContent = "正在自动生成...";
+        messages.floor = "准备生成彩平图...";
+        messages.render = "等待彩平图生成后自动执行...";
+        messages.ppt = "等待效果图生成后自动执行...";
+        render();
+
+        try {
+          if (!files.floor) {
+            messages.floor = "自动流程已停止：请先上传房间平面图。";
+            render();
+            return;
+          }
+          const floorOk = await generateImage("floor");
+          if (!floorOk) return;
+          const renderOk = await generateRenderFlow({ requireConfirmed: false });
+          if (!renderOk) return;
+          await generatePptDetail({ requireConfirmed: false });
+          saveCurrentSpace({ silent: true });
+        } finally {
+          pipelineRunning = false;
+          button.disabled = false;
+          button.textContent = "更新方案预览";
+          render();
+        }
+      }
+
+      function render() {
+        const s = state();
+        const heroImage = generated.render || roomVisuals[s.roomType] || DEFAULT_VISUAL;
+        renderSelectedList(s.products);
+        $("pageTitle").textContent = `办公家具空间方案｜${s.roomType}`;
+        $("status").innerHTML = `${s.customer}<br />${s.products.length}类家具 · ${s.style}`;
+        $("renderImage").src = heroImage;
+        const staleHint = staleState.render ? "（已过期）" : "";
+        $("renderTitle").textContent = generated.render ? `${s.roomType}效果图已生成${staleHint}` : `${s.roomType}交付预览`;
+        $("renderText").textContent = generated.render
+          ? `空间效果图已同步到主预览，可继续生成 PPT 详情页或下载报价清单。`
+          : `将生成彩平图、空间效果图、方案说明看板、报价单和 16:9 PPT 详情页。`;
+        renderStatusGrid(s);
+        $("floorTab").innerHTML = floorHtml(s);
+        $("renderTab").innerHTML = spaceRenderHtml(s);
+        $("generateFloor").addEventListener("click", () => generateImage("floor"));
+        $("generateRender").addEventListener("click", () => generateRenderFlow({ requireConfirmed: true }));
+        const downloadFloor = $("downloadFloor");
+        if (downloadFloor && generated.floor) {
+          downloadFloor.addEventListener("click", () => downloadGenerated(generated.floor, `${s.customer}-${s.roomType}-彩平图.png`));
+        }
+        const downloadRender = $("downloadRender");
+        if (downloadRender && generated.render) {
+          downloadRender.addEventListener("click", () => downloadGenerated(generated.render, `${s.customer}-${s.roomType}-效果图.png`));
+        }
+        $("boardTab").innerHTML = boardHtml(s);
+        $("quoteTab").innerHTML = quoteHtml(s);
+        $("downloadQuote").addEventListener("click", () => downloadQuoteExcel(state()));
+        $("pptTab").innerHTML = pptHtml(s);
+        $("generatePpt").addEventListener("click", () => generatePptDetail({ requireConfirmed: true }));
+        syncStageEditors(s);
+        bindStageAssetInputs();
+        const downloadPpt = $("downloadPpt");
+        if (downloadPpt && generated.ppt) {
+          downloadPpt.addEventListener("click", () => downloadGenerated(generated.ppt, `${s.customer}-${s.roomType}-方案汇报.pptx`));
+        }
+        renderThumbs(s);
+      }
+
+      function wireUpload(inputId, wrapperId, previewId, onFiles) {
+        $(inputId).addEventListener("change", (event) => {
+          const selected = [...event.target.files];
+          onFiles(selected);
+          const reason = inputId === "floorPlan" ? "平面图已更新" : "参考文件已更新";
+          markGeneratedStale(reason);
+          const first = selected[0];
+          if (!first) return;
+          const url = URL.createObjectURL(first);
+          $(previewId).src = url;
+          $(wrapperId).classList.add("has-image");
+          render();
+        });
+      }
+
+      loadSavedProjectState();
+      loadStageState();
+      buildCategoryFilter();
+      renderLibrary();
+      renderProjectList();
+      renderOverview();
+      wireUpload("floorPlan", "floorUpload", "floorPreview", (selected) => { files.floor = selected[0] || null; });
+      wireUpload("customFurniture", "customUpload", "customPreview", (selected) => { files.custom = selected; });
+
+      $("categoryFilter").addEventListener("input", () => {
+        activeCategory = $("categoryFilter").value;
+        renderLibrary();
+      });
+      $("productSearch").addEventListener("input", () => {
+        searchTerm = $("productSearch").value;
+        renderLibrary();
+      });
+      document.querySelectorAll("#customer, #roomType, #style, #spacePlan").forEach((el) => {
+        el.addEventListener("input", () => {
+          markManualMode();
+          markGeneratedStale("基础信息已修改");
+          render();
+        });
+      });
+      document.querySelectorAll(".preset-btn").forEach((button) => {
+        button.addEventListener("click", () => applyPreset(button.dataset.preset));
+      });
+      $("saveSpace").addEventListener("click", () => saveCurrentSpace());
+      $("mergeProjectPpt").addEventListener("click", generateMergedProjectPpt);
+      $("generate").addEventListener("click", async () => {
+        const mode = $("flowMode")?.value || "quick";
+        if (mode === "quick") {
+          await updateProposalPreview();
+          return;
+        }
+        messages.floor = "当前为专业确认模式：请按步骤生成并确认彩平图、效果图、PPT。";
+        addStageLog("floor", "已切换到专业确认模式，自动链路不执行。");
+        render();
+      });
+      $("print").addEventListener("click", () => window.print());
+
+      document.querySelectorAll(".tab").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((tab) => tab.classList.remove("active"));
+          document.querySelectorAll(".sheet").forEach((sheet) => sheet.classList.add("hidden"));
+          button.classList.add("active");
+          $(`${button.dataset.tab}Tab`).classList.remove("hidden");
+        });
+      });
+
+      render();
+    </script>
+  </body>
+</html>

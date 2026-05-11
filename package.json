@@ -1,0 +1,12 @@
+{
+  "name": "qujiang-proposal-demo",
+  "private": true,
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "build:products": "node scripts/build-product-library.cjs",
+    "package:delivery": "node scripts/package-delivery.cjs"
+  }
+}

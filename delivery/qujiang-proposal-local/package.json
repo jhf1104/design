@@ -1,0 +1,7 @@
+{
+  "name": "qujiang-proposal-demo",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs"
+  }
+}
